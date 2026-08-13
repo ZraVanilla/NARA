@@ -369,6 +369,14 @@ static void on_mqtt_event(void *args, esp_event_base_t base, int32_t event_id, v
                 char *text = strdup(t->valuestring);
                 if (text) xTaskCreate(speak_flow_task, "speak", 8192, text, 5, NULL);
             }
+        } else if (cJSON_IsString(command) && strcmp(command->valuestring, "pair") == 0) {
+            // Pairing: server mengirim kode untuk ditampilkan di layar.
+            const cJSON *p = cJSON_GetObjectItem(root, "payload");
+            const cJSON *c = p ? cJSON_GetObjectItem(p, "code") : NULL;
+            if (cJSON_IsString(c) && c->valuestring[0]) {
+                nara_display_status("PAIRING", c->valuestring, "MASUKKAN DI APP");
+                ESP_LOGI(TAG, "Pairing code: %s", c->valuestring);
+            }
         }
         cJSON_Delete(root); free(payload);
     }
@@ -424,7 +432,7 @@ static void buttons_task(void *arg) {
         bool long_press = held > 800;
         if (i == 0) {
             // MODE: short = ganti mode, long = keluar dari mode belajar/latihan ke voice
-            if (long_press) { nara_face_hide(); nara_learn_enter_mode(0); }
+            if (long_press) { enter_mode(0); }
             else enter_mode((mode + 1) % 4);
         } else if (i == 1 && mode == 0 && wifi_ready && !provisioning) {
             ESP_LOGI(TAG, "Voice round-trip mulai");

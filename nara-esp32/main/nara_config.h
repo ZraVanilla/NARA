@@ -1,20 +1,18 @@
 #pragma once
 
 // Change these values to match the wiring of your ESP32-S3 carrier board.
-// Broker: HiveMQ di Docker laptop, diekspos via ngrok TCP tunnel
-// (tcp://0.tcp.ap.ngrok.io:14555 -> localhost:1883). HiveMQ4 default
-// anonymous (tanpa auth). URL ngrok berubah tiap restart ngrok.
+// Broker: HiveMQ di server Debian (192.168.1.14:1883), anonymous (tanpa auth).
+// Firmware terhubung langsung ke LAN, bukan via ngrok.
 #define NARA_WIFI_SSID       "CHANGE_ME"
 #define NARA_WIFI_PASSWORD   "CHANGE_ME"
-#define NARA_MQTT_URI        "mqtt://0.tcp.ap.ngrok.io:14555"
+#define NARA_MQTT_URI        "mqtt://192.168.1.14:1883"
 #define NARA_MQTT_USERNAME   ""
 #define NARA_MQTT_PASSWORD   ""
 #define NARA_DEVICE_ID       "NARA-000001"
 #define NARA_FIRMWARE_VERSION "0.1.0"
 
-// REST API server NARA (voice round-trip). URL ngrok berubah tiap restart
-// ngrok -> sinkronkan dengan PUBLIC_API_URL di .env server.
-#define NARA_API_URL         "https://baa4-113-212-123-106.ngrok-free.app"
+// REST API server NARA (voice round-trip). Server Debian di LAN.
+#define NARA_API_URL         "http://192.168.1.14:8000"
 
 // Pinout for the bread-compact-wifi-s3cam board. This matches the board
 // definition in the local Xiaozhi reference project.

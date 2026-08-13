@@ -2,7 +2,7 @@
    Talks to FastAPI backend via fetch. Handles JWT auth.
 */
 // Set window.NARA_API_BASE before loading this file for a public tunnel.
-const API_BASE = window.NARA_API_BASE || 'http://localhost:8000/api/v1';
+const API_BASE = window.NARA_API_BASE || 'http://192.168.1.14:8000/api/v1';
 window.NARA_API_BASE = API_BASE;
 
 const api = {

@@ -1,0 +1,37 @@
+{
+  "expo": {
+    "name": "NarasiAi",
+    "slug": "narasi-ai",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "scheme": "narasi-ai",
+    "extra": {
+      "API_BASE": "http://192.168.1.14:8000/api/v1",
+      "WS_URL": "ws://192.168.1.14:8000/ws",
+      "GOOGLE_CLIENT_ID": "353734360250-oldg0l720jhn12344ojfq4svtd3ctrec.apps.googleusercontent.com",
+      "EXPO_USERNAME": "zraa"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "id.narasiai.app"
+    },
+    "android": {
+      "package": "id.narasiai.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#4D7CFE",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      }
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-web-browser"
+    ]
+  }
+}

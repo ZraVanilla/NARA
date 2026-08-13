@@ -70,25 +70,34 @@ async def list_devices(
     session: AsyncSession = Depends(get_session),
     current_user: User = Depends(get_current_user_dependency),
 ):
-    # Only devices that belong to the current user (active pairing).
-    base = select(Device).join(
-        DevicePairing,
-        and_(DevicePairing.device_id == Device.id, DevicePairing.is_active == True),
-    ).where(DevicePairing.user_id == current_user.id)
-    count = select(func.count(Device.id)).join(
-        DevicePairing,
-        and_(DevicePairing.device_id == Device.id, DevicePairing.is_active == True),
-    ).where(DevicePairing.user_id == current_user.id)
+    # Devices paired to the current user (active pairing).
+    paired_rows = (await session.execute(
+        select(Device)
+        .join(
+            DevicePairing,
+            and_(DevicePairing.device_id == Device.id, DevicePairing.is_active == True),
+        )
+        .where(DevicePairing.user_id == current_user.id)
+        .order_by(Device.created_at.desc())
+    )).scalars().all()
 
-    if status:
-        base = base.where(Device.status == status)
-        count = count.where(Device.status == status)
+    # Devices with no active pairing at all — visible so they can be paired.
+    paired_ids_subq = select(DevicePairing.device_id).where(DevicePairing.is_active == True)
+    unpaired_rows = (await session.execute(
+        select(Device)
+        .where(~Device.id.in_(paired_ids_subq))
+        .order_by(Device.created_at.desc())
+    )).scalars().all()
 
-    total = (await session.execute(count)).scalar()
-    rows = (await session.execute(base.order_by(Device.created_at.desc()))).scalars().all()
-
+    paired_id_set = {d.id for d in paired_rows}
     items = []
-    for d in rows:
+    seen = set()
+    for d in list(paired_rows) + list(unpaired_rows):
+        if d.id in seen:
+            continue
+        seen.add(d.id)
+        if status and d.status.value != status:
+            continue
         items.append(DeviceResponse(
             id=d.id,
             device_id=d.device_id,
@@ -99,11 +108,11 @@ async def list_devices(
             ip_address=d.ip_address,
             last_seen=d.last_seen,
             is_active=d.is_active,
-            is_paired=True,
+            is_paired=d.id in paired_id_set,
             created_at=d.created_at,
         ))
 
-    return DeviceListResponse(total=total, items=items)
+    return DeviceListResponse(total=len(items), items=items)
 
 
 @router.get("/{device_id_int}", response_model=DeviceResponse)
