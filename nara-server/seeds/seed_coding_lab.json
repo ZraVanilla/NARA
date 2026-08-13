@@ -1,0 +1,98 @@
+[
+    {
+        "subject": "informatika",
+        "education_level": "sd",
+        "title": "Hello, World!",
+        "description": "Tulis program Python untuk mencetak 'Hello, World!' ke layar.",
+        "language": "python",
+        "starter_code": "# Tulis kode kamu di sini\n",
+        "test_cases": "[]",
+        "expected_output": "Hello, World!",
+        "points": 10,
+        "order": 1
+    },
+    {
+        "subject": "informatika",
+        "education_level": "sd",
+        "title": "Penjumlahan Dua Angka",
+        "description": "Buat program yang menjumlahkan dua angka: a dan b. Simpan hasilnya dalam variabel bernama 'hasil'.",
+        "language": "python",
+        "starter_code": "a = 5\nb = 3\n# Hitung hasil penjumlahan\n",
+        "test_cases": "[{\"input\": \"a=5,b=3\", \"expected_output\": \"8\", \"assert_expr\": \"hasil == 8\"}]",
+        "expected_output": "8",
+        "points": 15,
+        "order": 2
+    },
+    {
+        "subject": "informatika",
+        "education_level": "sd",
+        "title": "Bilangan Genap atau Ganjil",
+        "description": "Buat program yang memeriksa apakah suatu bilangan n adalah genap atau ganjil. Simpan hasil 'Genap' atau 'Ganjil' dalam variabel 'jenis'.",
+        "language": "python",
+        "starter_code": "n = 7\n# Tentukan ganjil atau genap\n",
+        "test_cases": "[{\"input\": \"n=7\", \"expected_output\": \"Ganjil\", \"assert_expr\": \"jenis == 'Ganjil'\"}, {\"input\": \"n=4\", \"expected_output\": \"Genap\", \"assert_expr\": \"jenis == 'Genap'\"}]",
+        "expected_output": "Ganjil",
+        "points": 15,
+        "order": 3
+    },
+    {
+        "subject": "informatika",
+        "education_level": "smp",
+        "title": "Kalkulator Sederhana",
+        "description": "Buat kalkulator sederhana dengan operasi + , -, *, /. Diberikan variabel a, b, dan op. Simpan hasil di variabel 'result'.",
+        "language": "python",
+        "starter_code": "a = 10\nb = 5\nop = '+'\n# Hitung sesuai operator\n",
+        "test_cases": "[{\"input\": \"a=10,b=5,op='+'\", \"expected_output\": \"15\", \"assert_expr\": \"result == 15\"}, {\"input\": \"a=10,b=5,op='*'\", \"expected_output\": \"50\", \"assert_expr\": \"result == 50\"}]",
+        "expected_output": "15",
+        "points": 20,
+        "order": 4
+    },
+    {
+        "subject": "informatika",
+        "education_level": "smp",
+        "title": "Loop 1 sampai N",
+        "description": "Buat program mencetak angka dari 1 sampai n menggunakan loop. Simpan hasil dalam list bernama 'angka'.",
+        "language": "python",
+        "starter_code": "n = 5\n# Buat list angka 1 sampai n\n",
+        "test_cases": "[{\"input\": \"n=5\", \"expected_output\": \"[1, 2, 3, 4, 5]\", \"assert_expr\": \"angka == [1, 2, 3, 4, 5]\"}]",
+        "expected_output": "[1, 2, 3, 4, 5]",
+        "points": 15,
+        "order": 5
+    },
+    {
+        "subject": "informatika",
+        "education_level": "sma",
+        "title": "Fungsi Faktorial",
+        "description": "Buat fungsi faktorial(n) yang mengembalikan n! (faktorial dari n). Panggil fungsi dengan n=5 dan simpan hasil di variabel 'hasil'.",
+        "language": "python",
+        "starter_code": "def faktorial(n):\n    # Lengkapi fungsi ini\n    pass\n\nn = 5\n",
+        "test_cases": "[{\"input\": \"n=5\", \"expected_output\": \"120\", \"assert_expr\": \"hasil == 120\"}, {\"input\": \"n=0\", \"expected_output\": \"1\", \"assert_expr\": \"hasil == 1\"}]",
+        "expected_output": "120",
+        "points": 25,
+        "order": 6
+    },
+    {
+        "subject": "informatika",
+        "education_level": "sma",
+        "title": "Cek Bilangan Prima",
+        "description": "Buat fungsi is_prime(n) yang mengembalikan True jika n bilangan prima, False jika bukan. Test dengan n=17.",
+        "language": "python",
+        "starter_code": "def is_prime(n):\n    # Lengkapi fungsi ini\n    pass\n\nn = 17\n",
+        "test_cases": "[{\"input\": \"n=17\", \"expected_output\": \"True\", \"assert_expr\": \"hasil == True\"}, {\"input\": \"n=15\", \"expected_output\": \"False\", \"assert_expr\": \"hasil == False\"}]",
+        "expected_output": "True",
+        "points": 25,
+        "order": 7
+    },
+    {
+        "subject": "informatika",
+        "education_level": "sma",
+        "title": "Bubble Sort",
+        "description": "Implementasi algoritma bubble sort untuk mengurutkan list 'data' dari kecil ke besar. Simpan hasil di variabel yang sama 'data'.",
+        "language": "python",
+        "starter_code": "data = [5, 2, 8, 1, 9]\n# Urutkan menggunakan bubble sort\n",
+        "test_cases": "[{\"input\": \"data=[5,2,8,1,9]\", \"expected_output\": \"[1, 2, 5, 8, 9]\", \"assert_expr\": \"data == [1, 2, 5, 8, 9]\"}]",
+        "expected_output": "[1, 2, 5, 8, 9]",
+        "points": 30,
+        "order": 8
+    }
+]

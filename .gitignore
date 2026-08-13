@@ -1,0 +1,31 @@
+# === Python ===
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# === Secrets & env (WAJIB, jangan pernah commit) ===
+.env
+.env.*
+!.env.example
+
+# === ESP-IDF build artifacts ===
+build/
+managed_components/
+sdkconfig
+sdkconfig.old
+dependencies.lock
+
+# === Node / frontend ===
+node_modules/
+dist/
+
+# === Docker / runtime ===
+*.log
+
+# === OS ===
+Thumbs.db
+.DS_Store
+desktop.ini

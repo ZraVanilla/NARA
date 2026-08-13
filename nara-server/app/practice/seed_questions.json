@@ -1,0 +1,2641 @@
+[
+    {
+        "material_id": 26,
+        "question_type": "multiple_choice",
+        "difficulty": "easy",
+        "question_text": "Apa kepanjangan dari CPU?",
+        "options": {
+            "A": "Central Processing Unit",
+            "B": "Computer Personal Unit",
+            "C": "Central Program Utility",
+            "D": "Control Processing Unit"
+        },
+        "correct_answer": "A",
+        "explanation": "CPU adalah Central Processing Unit, otak dari komputer.",
+        "points": 10,
+        "order": 1
+    },
+    {
+        "material_id": 26,
+        "question_type": "true_false",
+        "difficulty": "easy",
+        "question_text": "RAM menyimpan data secara permanen.",
+        "options": null,
+        "correct_answer": "false",
+        "explanation": "RAM bersifat volatile, data hilang saat komputer dimatikan.",
+        "points": 5,
+        "order": 2
+    },
+    {
+        "material_id": 26,
+        "question_type": "short_answer",
+        "difficulty": "medium",
+        "question_text": "Sebutkan tiga komponen utama komputer!",
+        "options": null,
+        "correct_answer": "cpu,ram,storage",
+        "explanation": "Tiga komponen utama: CPU, RAM, dan storage.",
+        "points": 15,
+        "order": 3
+    },
+    {
+        "material_id": 26,
+        "question_type": "multiple_choice",
+        "difficulty": "medium",
+        "question_text": "Fungsi utama dari motherboard adalah?",
+        "options": {
+            "A": "Menyimpan data permanen",
+            "B": "Menghubungkan semua komponen",
+            "C": "Memproses grafis",
+            "D": "Mendinginkan CPU"
+        },
+        "correct_answer": "B",
+        "explanation": "Motherboard adalah papan sirkuit utama yang menghubungkan semua komponen.",
+        "points": 10,
+        "order": 4
+    },
+    {
+        "material_id": 26,
+        "question_type": "multiple_choice",
+        "difficulty": "hard",
+        "question_text": "Komponen yang bertugas memproses tampilan grafis adalah?",
+        "options": {
+            "A": "CPU",
+            "B": "RAM",
+            "C": "GPU",
+            "D": "SSD"
+        },
+        "correct_answer": "C",
+        "explanation": "GPU (Graphics Processing Unit) bertanggung jawab memproses tampilan visual.",
+        "points": 15,
+        "order": 5
+    },
+    {
+        "material_id": 26,
+        "question_type": "multiple_choice",
+        "difficulty": "easy",
+        "question_text": "Sistem operasi yang paling banyak digunakan di dunia adalah?",
+        "options": {
+            "A": "Linux",
+            "B": "macOS",
+            "C": "Windows",
+            "D": "Android"
+        },
+        "correct_answer": "C",
+        "explanation": "Windows adalah sistem operasi desktop paling populer di dunia.",
+        "points": 10,
+        "order": 1
+    },
+    {
+        "material_id": 26,
+        "question_type": "true_false",
+        "difficulty": "easy",
+        "question_text": "Linux adalah sistem operasi open source.",
+        "options": null,
+        "correct_answer": "true",
+        "explanation": "Linux dikembangkan dengan lisensi open source GNU GPL.",
+        "points": 5,
+        "order": 2
+    },
+    {
+        "material_id": 26,
+        "question_type": "short_answer",
+        "difficulty": "medium",
+        "question_text": "Apa fungsi utama dari sistem operasi?",
+        "options": null,
+        "correct_answer": "manajemen sumber daya",
+        "explanation": "Sistem operasi berfungsi untuk manajemen sumber daya hardware dan software.",
+        "points": 10,
+        "order": 3
+    },
+    {
+        "material_id": 28,
+        "question_type": "multiple_choice",
+        "difficulty": "easy",
+        "question_text": "Apa itu algoritma?",
+        "options": {
+            "A": "Bahasa pemrograman",
+            "B": "Langkah-langkah sistematis menyelesaikan masalah",
+            "C": "Perangkat keras komputer",
+            "D": "Sistem operasi"
+        },
+        "correct_answer": "B",
+        "explanation": "Algoritma adalah urutan langkah logis dan sistematis untuk menyelesaikan masalah.",
+        "points": 10,
+        "order": 1
+    },
+    {
+        "material_id": 28,
+        "question_type": "true_false",
+        "difficulty": "medium",
+        "question_text": "Flowchart adalah representasi visual dari algoritma.",
+        "options": null,
+        "correct_answer": "true",
+        "explanation": "Flowchart menggunakan simbol-simbol grafis untuk menggambarkan alur algoritma.",
+        "points": 5,
+        "order": 2
+    },
+    {
+        "material_id": 28,
+        "question_type": "multiple_choice",
+        "difficulty": "hard",
+        "question_text": "Simbol diamond pada flowchart digunakan untuk?",
+        "options": {
+            "A": "Mulai/selesai",
+            "B": "Proses",
+            "C": "Keputusan/percabangan",
+            "D": "Input/output"
+        },
+        "correct_answer": "C",
+        "explanation": "Simbol diamond atau belah ketupat digunakan untuk decision/percabangan.",
+        "points": 10,
+        "order": 3
+    },
+    {
+        "material_id": 28,
+        "question_type": "multiple_choice",
+        "difficulty": "easy",
+        "question_text": "Bahasa pemrograman yang digunakan di Scratch adalah?",
+        "options": {
+            "A": "Python",
+            "B": "Blok visual",
+            "C": "Java",
+            "D": "C++"
+        },
+        "correct_answer": "B",
+        "explanation": "Scratch menggunakan blok-blok visual drag-and-drop untuk pemrograman.",
+        "points": 10,
+        "order": 1
+    },
+    {
+        "material_id": 28,
+        "question_type": "true_false",
+        "difficulty": "easy",
+        "question_text": "Scratch cocok untuk pemula belajar coding.",
+        "options": null,
+        "correct_answer": "true",
+        "explanation": "Scratch dirancang khusus untuk pemula dan anak-anak belajar logika pemrograman.",
+        "points": 5,
+        "order": 2
+    },
+    {
+        "material_id": 30,
+        "question_type": "multiple_choice",
+        "difficulty": "easy",
+        "question_text": "Di Microsoft Word, shortcut untuk menyimpan dokumen adalah?",
+        "options": {
+            "A": "Ctrl+C",
+            "B": "Ctrl+V",
+            "C": "Ctrl+S",
+            "D": "Ctrl+P"
+        },
+        "correct_answer": "C",
+        "explanation": "Ctrl+S adalah shortcut universal untuk menyimpan dokumen.",
+        "points": 10,
+        "order": 1
+    },
+    {
+        "material_id": 30,
+        "question_type": "true_false",
+        "difficulty": "easy",
+        "question_text": "Microsoft Excel digunakan untuk pengolahan kata.",
+        "options": null,
+        "correct_answer": "false",
+        "explanation": "Excel digunakan untuk pengolahan angka/spreadsheet, Word untuk pengolahan kata.",
+        "points": 5,
+        "order": 2
+    },
+    {
+        "material_id": 25,
+        "question_type": "multiple_choice",
+        "difficulty": "easy",
+        "question_text": "Apa itu internet?",
+        "options": {
+            "A": "Jaringan komputer lokal",
+            "B": "Jaringan global yang menghubungkan komputer",
+            "C": "Perangkat keras",
+            "D": "Software"
+        },
+        "correct_answer": "B",
+        "explanation": "Internet adalah jaringan global yang menghubungkan jutaan komputer di seluruh dunia.",
+        "points": 10,
+        "order": 1
+    },
+    {
+        "material_id": 25,
+        "question_type": "multiple_choice",
+        "difficulty": "medium",
+        "question_text": "Browser yang paling banyak digunakan adalah?",
+        "options": {
+            "A": "Safari",
+            "B": "Firefox",
+            "C": "Google Chrome",
+            "D": "Edge"
+        },
+        "correct_answer": "C",
+        "explanation": "Google Chrome adalah browser paling populer dengan pangsa pasar terbesar.",
+        "points": 10,
+        "order": 2
+    },
+    {
+        "options": {
+            "C": "Keterampilan dan Kepandaian",
+            "D": "Kompetensi Kreativitas Anak",
+            "B": "Komputer Kunci Akar",
+            "A": "Koding dan Kecerdasan Artifisial"
+        },
+        "difficulty": "easy",
+        "correct_answer": "A",
+        "question_type": "multiple_choice",
+        "points": 10,
+        "explanation": "KKA adalah singkatan dari Koding dan Kecerdasan Artifisial.",
+        "question_text": "Dalam Kurikulum Nasional, singkatan KKA berarti?",
+        "material_id": 19,
+        "order": 1
+    },
+    {
+        "options": null,
+        "difficulty": "easy",
+        "correct_answer": "true",
+        "question_type": "true_false",
+        "points": 5,
+        "explanation": "Benar, KKA mengajarkan dasar koding dan kecerdasan artifisial.",
+        "question_text": "KKA adalah mata pelajaran tentang koding dan kecerdasan artifisial.",
+        "material_id": 19,
+        "order": 2
+    },
+    {
+        "options": null,
+        "difficulty": "medium",
+        "correct_answer": "menyusun langkah, membuat jadwal, memecah tugas",
+        "question_type": "short_answer",
+        "points": 10,
+        "explanation": "Berpikir komputasional contohnya memecah tugas besar jadi langkah kecil.",
+        "question_text": "Sebutkan satu contoh berpikir komputasional dalam kehidupan sehari-hari!",
+        "material_id": 19,
+        "order": 3
+    },
+    {
+        "options": {
+            "C": "Membaca, menulis, menggambar, menyanyi",
+            "D": "Input, proses, output, simpan",
+            "B": "Menambah, mengurangi, mengalikan, membagi",
+            "A": "Dekomposisi, pengenalan pola, abstraksi, algoritma"
+        },
+        "difficulty": "easy",
+        "correct_answer": "A",
+        "question_type": "multiple_choice",
+        "points": 10,
+        "explanation": "Berpikir komputasional terdiri dari dekomposisi, pengenalan pola, abstraksi, dan algoritma.",
+        "question_text": "Empat pilar berpikir komputasional adalah?",
+        "material_id": 20,
+        "order": 1
+    },
+    {
+        "options": null,
+        "difficulty": "easy",
+        "correct_answer": "true",
+        "question_type": "true_false",
+        "points": 5,
+        "explanation": "Ya, algoritma adalah langkah-langkah logis dan berurutan.",
+        "question_text": "Algoritma adalah urutan langkah untuk menyelesaikan masalah.",
+        "material_id": 20,
+        "order": 2
+    },
+    {
+        "options": {
+            "C": "Perulangan",
+            "D": "Pengenalan",
+            "B": "Pemrograman",
+            "A": "Proses"
+        },
+        "difficulty": "medium",
+        "correct_answer": "A",
+        "question_type": "multiple_choice",
+        "points": 10,
+        "explanation": "IPO adalah Input, Proses, Output.",
+        "question_text": "Dalam alur IPO, huruf P singkatan dari?",
+        "material_id": 20,
+        "order": 3
+    },
+    {
+        "options": {
+            "C": "Super AI",
+            "D": "Mini AI",
+            "B": "General AI",
+            "A": "Narrow AI"
+        },
+        "difficulty": "easy",
+        "correct_answer": "A",
+        "question_type": "multiple_choice",
+        "points": 10,
+        "explanation": "Narrow AI hanya pandai di satu bidang tertentu.",
+        "question_text": "AI yang fokus pada satu kemampuan khusus (misalnya pengenalan wajah) disebut?",
+        "material_id": 21,
+        "order": 1
+    },
+    {
+        "options": null,
+        "difficulty": "easy",
+        "correct_answer": "true",
+        "question_type": "true_false",
+        "points": 5,
+        "explanation": "Benar, machine learning adalah salah satu cabang kecerdasan artifisial.",
+        "question_text": "Machine learning adalah bagian dari kecerdasan artifisial.",
+        "material_id": 21,
+        "order": 2
+    },
+    {
+        "options": {
+            "C": "Mematikan lampu",
+            "D": "Mengirim pesan biasa",
+            "B": "Hanya menghitung angka",
+            "A": "Membuat gambar dan teks baru"
+        },
+        "difficulty": "medium",
+        "correct_answer": "A",
+        "question_type": "multiple_choice",
+        "points": 10,
+        "explanation": "AI generatif bisa membuat konten baru seperti gambar dan teks.",
+        "question_text": "Contoh AI generatif adalah yang bisa?",
+        "material_id": 21,
+        "order": 3
+    },
+    {
+        "options": {
+            "C": "Sepeda",
+            "D": "Kalkulator sederhana",
+            "B": "Pensil dan buku",
+            "A": "Asisten suara di ponsel"
+        },
+        "difficulty": "easy",
+        "correct_answer": "A",
+        "question_type": "multiple_choice",
+        "points": 10,
+        "explanation": "Asisten suara memakai AI untuk memahami dan merespons perintah.",
+        "question_text": "Contoh pemanfaatan AI dalam kehidupan sehari-hari adalah?",
+        "material_id": 22,
+        "order": 1
+    },
+    {
+        "options": null,
+        "difficulty": "easy",
+        "correct_answer": "false",
+        "question_type": "true_false",
+        "points": 5,
+        "explanation": "Salah, AI bisa dipakai siapa saja, bahkan anak-anak.",
+        "question_text": "AI hanya bisa digunakan oleh para ahli komputer.",
+        "material_id": 22,
+        "order": 2
+    },
+    {
+        "options": {
+            "C": "Membagikan data pribadi",
+            "D": "Menghindari AI selamanya",
+            "B": "Percaya semua jawaban tanpa cek",
+            "A": "Menggunakannya dengan bijak dan tetap kritis"
+        },
+        "difficulty": "medium",
+        "correct_answer": "A",
+        "question_type": "multiple_choice",
+        "points": 10,
+        "explanation": "Kita harus memakai AI dengan bijak dan selalu memeriksa informasi.",
+        "question_text": "Saat menggunakan AI, sebaiknya kita?",
+        "material_id": 22,
+        "order": 3
+    },
+    {
+        "options": {
+            "C": "Sama persis tidak ada bedanya",
+            "D": "Koding untuk anak, pemrograman untuk dewasa",
+            "B": "Pemrograman bagian dari koding",
+            "A": "Koding bagian dari pemrograman"
+        },
+        "difficulty": "easy",
+        "correct_answer": "A",
+        "question_type": "multiple_choice",
+        "points": 10,
+        "explanation": "Koding adalah menulis baris kode, sedangkan pemrograman mencakup proses yang lebih luas.",
+        "question_text": "Perbedaan koding dan pemrograman adalah?",
+        "material_id": 23,
+        "order": 1
+    },
+    {
+        "options": null,
+        "difficulty": "easy",
+        "correct_answer": "true",
+        "question_type": "true_false",
+        "points": 5,
+        "explanation": "Benar, AI dibagi menjadi Narrow AI dan General AI.",
+        "question_text": "Narrow AI dan General AI adalah dua jenis kecerdasan artifisial.",
+        "material_id": 23,
+        "order": 2
+    },
+    {
+        "options": {
+            "C": "Membagikan data ke semua orang",
+            "D": "Menyimpan di kertas saja",
+            "B": "Langsung menghapus data",
+            "A": "Mengenal jenis dan sumber data"
+        },
+        "difficulty": "easy",
+        "correct_answer": "A",
+        "question_type": "multiple_choice",
+        "points": 10,
+        "explanation": "Pengelolaan data dimulai dengan memahami jenis dan sumbernya.",
+        "question_text": "Langkah pertama dalam pengelolaan data adalah?",
+        "material_id": 24,
+        "order": 1
+    },
+    {
+        "options": null,
+        "difficulty": "easy",
+        "correct_answer": "false",
+        "question_type": "true_false",
+        "points": 5,
+        "explanation": "Salah, data kuantitatif berupa angka, sedangkan kualitatif berupa deskripsi.",
+        "question_text": "Data kualitatif adalah data berupa angka.",
+        "material_id": 24,
+        "order": 2
+    },
+    {
+        "options": null,
+        "difficulty": "medium",
+        "correct_answer": "kuantitatif,kualitatif,primer,sekunder",
+        "question_type": "short_answer",
+        "points": 10,
+        "explanation": "Contoh jenis data: kuantitatif, kualitatif, primer, atau sekunder.",
+        "question_text": "Sebutkan satu jenis data yang kamu tahu!",
+        "material_id": 24,
+        "order": 3
+    },
+    {
+        "options": {
+            "C": "Network Layer Protocol",
+            "D": "Neural Learning Path",
+            "B": "New Language Program",
+            "A": "Natural Language Processing"
+        },
+        "difficulty": "easy",
+        "correct_answer": "A",
+        "question_type": "multiple_choice",
+        "points": 10,
+        "explanation": "NLP adalah Natural Language Processing, pemrosesan bahasa alami.",
+        "question_text": "NLP singkatan dari?",
+        "material_id": 31,
+        "order": 1
+    },
+    {
+        "options": null,
+        "difficulty": "medium",
+        "correct_answer": "true",
+        "question_type": "true_false",
+        "points": 5,
+        "explanation": "Benar, sentiment analysis membaca opini positif atau negatif dari teks.",
+        "question_text": "Sentiment analysis dipakai untuk menganalisis perasaan atau opini dari teks.",
+        "material_id": 31,
+        "order": 2
+    },
+    {
+        "options": {
+            "C": "Menjual hasilnya",
+            "D": "Mematikan komputer",
+            "B": "Langsung membuat program",
+            "A": "Mengenali masalah atau kebutuhan"
+        },
+        "difficulty": "easy",
+        "correct_answer": "A",
+        "question_type": "multiple_choice",
+        "points": 10,
+        "explanation": "Siklus kerja AI dimulai dari mengenali masalah yang mau diselesaikan.",
+        "question_text": "Langkah pertama siklus kerja dengan AI adalah?",
+        "material_id": 32,
+        "order": 1
+    },
+    {
+        "options": null,
+        "difficulty": "easy",
+        "correct_answer": "false",
+        "question_type": "true_false",
+        "points": 5,
+        "explanation": "Salah, AI membantu manusia, bukan menggantikan semuanya.",
+        "question_text": "AI dapat menggantikan semua pekerjaan manusia.",
+        "material_id": 32,
+        "order": 2
+    },
+    {
+        "options": {
+            "C": "Menghapus semua data",
+            "D": "Membuat iklan",
+            "B": "Mencetak portofolio",
+            "A": "Mengidentifikasi masalah"
+        },
+        "difficulty": "easy",
+        "correct_answer": "A",
+        "question_type": "multiple_choice",
+        "points": 10,
+        "explanation": "Proyek dimulai dari identifikasi masalah yang ingin diselesaikan.",
+        "question_text": "Langkah awal dalam proyek akhir SMK adalah?",
+        "material_id": 35,
+        "order": 1
+    },
+    {
+        "options": null,
+        "difficulty": "easy",
+        "correct_answer": "true",
+        "question_type": "true_false",
+        "points": 5,
+        "explanation": "Benar, portofolio menjadi bukti dan dokumentasi hasil kerja.",
+        "question_text": "Portofolio penting untuk dokumentasi proyek.",
+        "material_id": 35,
+        "order": 2
+    },
+    {
+        "material_id": 19,
+        "question_type": "multiple_choice",
+        "difficulty": "easy",
+        "question_text": "Apa kepanjangan dari KKA dalam kurikulum nasional?",
+        "options": {
+            "A": "Koding dan Kecerdasan Artifisial",
+            "B": "Komputer Kreatif Abad-21",
+            "C": "Kelas Karya Anak",
+            "D": "Kegiatan Komputer Anak"
+        },
+        "correct_answer": "A",
+        "explanation": "KKA = Koding dan Kecerdasan Artifisial.",
+        "points": 10,
+        "order": 1
+    },
+    {
+        "material_id": 19,
+        "question_type": "true_false",
+        "difficulty": "easy",
+        "question_text": "KKA adalah mata pelajaran baru yang diajarkan di sekolah.",
+        "options": null,
+        "correct_answer": "true",
+        "explanation": "Ya, KKA menjadi mata pelajaran di kurikulum nasional.",
+        "points": 5,
+        "order": 2
+    },
+    {
+        "material_id": 19,
+        "question_type": "short_answer",
+        "difficulty": "easy",
+        "question_text": "Sebutkan satu tujuan mata pelajaran KKA.",
+        "options": null,
+        "correct_answer": "terampil berpikir komputasional",
+        "explanation": "Antara lain terampil berpikir komputasional, menjadi warga digital, atau berkarya lewat koding.",
+        "points": 15,
+        "order": 3
+    },
+    {
+        "material_id": 19,
+        "question_type": "drag_word",
+        "difficulty": "easy",
+        "question_text": "Susun tahapan KKA dari bawah ke atas.",
+        "options": {
+            "words": [
+                "koding",
+                "kecerdasan artifisial",
+                "berpikir komputasional"
+            ]
+        },
+        "correct_answer": "koding|kecerdasan artifisial|berpikir komputasional",
+        "explanation": "KKA diawali kemampuan berpikir komputasional, lalu koding, dan kecerdasan artifisial.",
+        "points": 10,
+        "order": 4
+    },
+    {
+        "material_id": 19,
+        "question_type": "multiple_choice",
+        "difficulty": "easy",
+        "question_text": "Manakah yang termasuk profil lulusan KKA?",
+        "options": {
+            "A": "Nalar kritis dan mandiri",
+            "B": "Hanya menghafal teori",
+            "C": "Menonton video saja",
+            "D": "Menjauhi teknologi"
+        },
+        "correct_answer": "A",
+        "explanation": "KKA membentuk nalar kritis, kemandirian, dan warga digital yang beretika.",
+        "points": 10,
+        "order": 5
+    },
+    {
+        "material_id": 19,
+        "question_type": "true_false",
+        "difficulty": "easy",
+        "question_text": "KKA hanya untuk siswa SD saja.",
+        "options": null,
+        "correct_answer": "false",
+        "explanation": "KKA dipelajari dari SD sampai SMA/SMK.",
+        "points": 5,
+        "order": 6
+    },
+    {
+        "material_id": 19,
+        "question_type": "short_answer",
+        "difficulty": "easy",
+        "question_text": "Tuliskan satu karakteristik pembelajaran KKA.",
+        "options": null,
+        "correct_answer": "kontekstual",
+        "explanation": "Pembelajaran KKA bersifat kontekstual dan berpusat pada manusia.",
+        "points": 15,
+        "order": 7
+    },
+    {
+        "material_id": 19,
+        "question_type": "multiple_choice",
+        "difficulty": "easy",
+        "question_text": "Elemen KKA yang berhubungan dengan instruksi bertahap adalah...",
+        "options": {
+            "A": "Algoritma Pemrograman",
+            "B": "Seni budaya",
+            "C": "Olahraga",
+            "D": "Matematika murni"
+        },
+        "correct_answer": "A",
+        "explanation": "Algoritma Pemrograman adalah elemen yang mempelajari instruksi terstruktur.",
+        "points": 10,
+        "order": 8
+    },
+    {
+        "material_id": 20,
+        "question_type": "multiple_choice",
+        "difficulty": "easy",
+        "question_text": "Berpikir komputasional adalah kemampuan menyusun solusi secara...",
+        "options": {
+            "A": "logis dan sistematis",
+            "B": "acak dan spontan",
+            "C": "cepat tanpa berpikir",
+            "D": "asal jadi"
+        },
+        "correct_answer": "A",
+        "explanation": "BK menyusun solusi secara logis dan sistematis.",
+        "points": 10,
+        "order": 1
+    },
+    {
+        "material_id": 20,
+        "question_type": "multiple_choice",
+        "difficulty": "easy",
+        "question_text": "Empat pilar berpikir komputasional adalah dekomposisi, pengenalan pola, abstraksi, dan...",
+        "options": {
+            "A": "algoritma",
+            "B": "gambar",
+            "C": "suara",
+            "D": "warna"
+        },
+        "correct_answer": "A",
+        "explanation": "Empat pilar: dekomposisi, pengenalan pola, abstraksi, algoritma.",
+        "points": 10,
+        "order": 2
+    },
+    {
+        "material_id": 20,
+        "question_type": "true_false",
+        "difficulty": "easy",
+        "question_text": "Dekomposisi adalah memecah masalah besar menjadi bagian kecil.",
+        "options": null,
+        "correct_answer": "true",
+        "explanation": "Benar, dekomposisi memecah masalah kompleks menjadi lebih kecil.",
+        "points": 5,
+        "order": 3
+    },
+    {
+        "material_id": 20,
+        "question_type": "short_answer",
+        "difficulty": "easy",
+        "question_text": "Sebutkan salah satu pilar berpikir komputasional.",
+        "options": null,
+        "correct_answer": "dekomposisi",
+        "explanation": "Dekomposisi, pengenalan pola, abstraksi, atau algoritma.",
+        "points": 15,
+        "order": 4
+    },
+    {
+        "material_id": 20,
+        "question_type": "drag_word",
+        "difficulty": "easy",
+        "question_text": "Susun urutan merayakan pesta ulang tahun yang benar.",
+        "options": {
+            "words": [
+                "tentukan tema",
+                "buat undangan",
+                "siapkan makanan",
+                "undang teman"
+            ]
+        },
+        "correct_answer": "tentukan tema|buat undangan|siapkan makanan|undang teman",
+        "explanation": "Langkah merencanakan pesta dilakukan secara bertahap dan logis.",
+        "points": 10,
+        "order": 5
+    },
+    {
+        "material_id": 20,
+        "question_type": "multiple_choice",
+        "difficulty": "easy",
+        "question_text": "Apa yang dimaksud dengan abstraksi?",
+        "options": {
+            "A": "Menyaring informasi yang tidak perlu",
+            "B": "Menggambar ilustrasi",
+            "C": "Menambah semua data",
+            "D": "Menghapus komputer"
+        },
+        "correct_answer": "A",
+        "explanation": "Abstraksi memusatkan perhatian pada detail yang relevan.",
+        "points": 10,
+        "order": 6
+    },
+    {
+        "material_id": 20,
+        "question_type": "true_false",
+        "difficulty": "easy",
+        "question_text": "Algoritma adalah urutan instruksi yang logis dan bertahap.",
+        "options": null,
+        "correct_answer": "true",
+        "explanation": "Benar, algoritma berisi langkah logis, bertahap, dan terstruktur.",
+        "points": 5,
+        "order": 7
+    },
+    {
+        "material_id": 20,
+        "question_type": "multiple_choice",
+        "difficulty": "easy",
+        "question_text": "Contoh pengenalan pola dalam kehidupan sehari-hari adalah...",
+        "options": {
+            "A": "Menyadari gerimis lalu hujan besar",
+            "B": "Menebak nomor acak",
+            "C": "Mengingat warna baju",
+            "D": "Menghitung jari"
+        },
+        "correct_answer": "A",
+        "explanation": "Pengenalan pola melihat kesamaan yang berulang, misal pola cuaca.",
+        "points": 10,
+        "order": 8
+    },
+    {
+        "material_id": 21,
+        "question_type": "multiple_choice",
+        "difficulty": "easy",
+        "question_text": "Tahun berapa istilah Kecerdasan Artifisial (KA) pertama kali diperkenalkan?",
+        "options": {
+            "A": "1956",
+            "B": "1900",
+            "C": "2020",
+            "D": "1980"
+        },
+        "correct_answer": "A",
+        "explanation": "KA diperkenalkan di Dartmouth College pada tahun 1956.",
+        "points": 10,
+        "order": 1
+    },
+    {
+        "material_id": 21,
+        "question_type": "true_false",
+        "difficulty": "easy",
+        "question_text": "Machine Learning membuat komputer belajar dari data.",
+        "options": null,
+        "correct_answer": "true",
+        "explanation": "Benar, ML memungkinkan komputer belajar dari data.",
+        "points": 5,
+        "order": 2
+    },
+    {
+        "material_id": 21,
+        "question_type": "multiple_choice",
+        "difficulty": "easy",
+        "question_text": "Contoh penerapan KA yang bisa kita jumpai adalah...",
+        "options": {
+            "A": "Rekomendasi video di YouTube",
+            "B": "Membuka pintu manual",
+            "C": "Menulis surat dengan tangan",
+            "D": "Menggambar di kertas"
+        },
+        "correct_answer": "A",
+        "explanation": "Rekomendasi video adalah contoh Machine Learning.",
+        "points": 10,
+        "order": 3
+    },
+    {
+        "material_id": 21,
+        "question_type": "short_answer",
+        "difficulty": "easy",
+        "question_text": "Apa kepanjangan dari KA?",
+        "options": null,
+        "correct_answer": "kecerdasan artifisial",
+        "explanation": "KA = Kecerdasan Artifisial (AI).",
+        "points": 15,
+        "order": 4
+    },
+    {
+        "material_id": 21,
+        "question_type": "drag_word",
+        "difficulty": "easy",
+        "question_text": "Urutkan dari yang paling luas: deep learning, AI, machine learning.",
+        "options": {
+            "words": [
+                "AI",
+                "machine learning",
+                "deep learning"
+            ]
+        },
+        "correct_answer": "AI|machine learning|deep learning",
+        "explanation": "AI paling luas, lalu ML, lalu deep learning.",
+        "points": 10,
+        "order": 5
+    },
+    {
+        "material_id": 21,
+        "question_type": "multiple_choice",
+        "difficulty": "easy",
+        "question_text": "Siapakah yang mengusulkan uji kecerdasan mesin pada 1950?",
+        "options": {
+            "A": "Alan Turing",
+            "B": "Albert Einstein",
+            "C": "Isaac Newton",
+            "D": "Nikola Tesla"
+        },
+        "correct_answer": "A",
+        "explanation": "Alan Turing mengusulkan Turing Test pada 1950.",
+        "points": 10,
+        "order": 6
+    },
+    {
+        "material_id": 21,
+        "question_type": "true_false",
+        "difficulty": "easy",
+        "question_text": "Deep Learning adalah subkategori dari Machine Learning.",
+        "options": null,
+        "correct_answer": "true",
+        "explanation": "Benar, deep learning memakai jaringan saraf dengan banyak lapisan.",
+        "points": 5,
+        "order": 7
+    },
+    {
+        "material_id": 21,
+        "question_type": "multiple_choice",
+        "difficulty": "easy",
+        "question_text": "KA Generatif dapat menghasilkan...",
+        "options": {
+            "A": "gambar dan teks baru",
+            "B": "makanan",
+            "C": "bahan bangunan",
+            "D": "listrik"
+        },
+        "correct_answer": "A",
+        "explanation": "KA generatif menghasilkan konten baru seperti gambar, kode, dan teks.",
+        "points": 10,
+        "order": 8
+    },
+    {
+        "material_id": 22,
+        "question_type": "multiple_choice",
+        "difficulty": "easy",
+        "question_text": "Asisten virtual seperti Google Assistant dan Siri adalah contoh...",
+        "options": {
+            "A": "Kecerdasan Artifisial",
+            "B": "Mesin cuci",
+            "C": "Kalkulator",
+            "D": "Televisi"
+        },
+        "correct_answer": "A",
+        "explanation": "Asisten virtual memakai KA untuk menjawab pertanyaan.",
+        "points": 10,
+        "order": 1
+    },
+    {
+        "material_id": 22,
+        "question_type": "multiple_choice",
+        "difficulty": "easy",
+        "question_text": "KA bisa membantu mengenali...",
+        "options": {
+            "A": "wajah seseorang",
+            "B": "rasa makanan",
+            "C": "bau parfum",
+            "D": "berat badan"
+        },
+        "correct_answer": "A",
+        "explanation": "KA dapat mengenali wajah, suara, dan objek.",
+        "points": 10,
+        "order": 2
+    },
+    {
+        "material_id": 22,
+        "question_type": "true_false",
+        "difficulty": "easy",
+        "question_text": "KA bisa membantu dokter mendiagnosis penyakit.",
+        "options": null,
+        "correct_answer": "true",
+        "explanation": "Benar, KA membantu analisis data medis.",
+        "points": 5,
+        "order": 3
+    },
+    {
+        "material_id": 22,
+        "question_type": "short_answer",
+        "difficulty": "easy",
+        "question_text": "Sebutkan satu contoh penggunaan KA dalam kehidupan sehari-hari.",
+        "options": null,
+        "correct_answer": "asisten virtual",
+        "explanation": "Asisten virtual, rekomendasi video, atau pengenalan wajah.",
+        "points": 15,
+        "order": 4
+    },
+    {
+        "material_id": 22,
+        "question_type": "multiple_choice",
+        "difficulty": "easy",
+        "question_text": "Apa yang harus diperhatikan saat memakai KA?",
+        "options": {
+            "A": "Keamanan data pribadi",
+            "B": "Menambah umur baterai",
+            "C": "Menghapal semua hal",
+            "D": "Menjauh dari gadget"
+        },
+        "correct_answer": "A",
+        "explanation": "Kita harus bijak dan menjaga keamanan data saat memakai KA.",
+        "points": 10,
+        "order": 5
+    },
+    {
+        "material_id": 22,
+        "question_type": "drag_word",
+        "difficulty": "easy",
+        "question_text": "Urutkan alur kerja sederhana KA.",
+        "options": {
+            "words": [
+                "input data",
+                "proses oleh mesin",
+                "output hasil"
+            ]
+        },
+        "correct_answer": "input data|proses oleh mesin|output hasil",
+        "explanation": "KA bekerja dengan input, diproses, lalu menghasilkan output.",
+        "points": 10,
+        "order": 6
+    },
+    {
+        "material_id": 22,
+        "question_type": "true_false",
+        "difficulty": "easy",
+        "question_text": "KA tidak pernah salah dalam menjawab pertanyaan.",
+        "options": null,
+        "correct_answer": "false",
+        "explanation": "KA bisa salah, terutama bila datanya kurang baik.",
+        "points": 5,
+        "order": 7
+    },
+    {
+        "material_id": 22,
+        "question_type": "multiple_choice",
+        "difficulty": "easy",
+        "question_text": "Pemanfaatan KA di bidang transportasi contohnya...",
+        "options": {
+            "A": "mobil tanpa pengemudi",
+            "B": "sepeda kayuh",
+            "C": "delman",
+            "D": "becak manual"
+        },
+        "correct_answer": "A",
+        "explanation": "Mobil otonom memakai KA untuk navigasi.",
+        "points": 10,
+        "order": 8
+    },
+    {
+        "material_id": 23,
+        "question_type": "multiple_choice",
+        "difficulty": "medium",
+        "question_text": "Pada fase D (SMP), KKA berkaitan erat dengan mata pelajaran...",
+        "options": {
+            "A": "Informatika",
+            "B": "Seni rupa",
+            "C": "Olahraga",
+            "D": "Bahasa daerah"
+        },
+        "correct_answer": "A",
+        "explanation": "KKA memiliki posisi yang erat dengan mata pelajaran Informatika.",
+        "points": 10,
+        "order": 1
+    },
+    {
+        "material_id": 23,
+        "question_type": "short_answer",
+        "difficulty": "medium",
+        "question_text": "Sebutkan salah satu dari enam elemen KKA.",
+        "options": null,
+        "correct_answer": "literasi digital",
+        "explanation": "Elemen: berpikir komputasional, literasi digital, etika KA, pemanfaatan KA, algoritma pemrograman, analisis data.",
+        "points": 15,
+        "order": 2
+    },
+    {
+        "material_id": 23,
+        "question_type": "true_false",
+        "difficulty": "medium",
+        "question_text": "Koding dan pemrograman memiliki makna yang sama persis.",
+        "options": null,
+        "correct_answer": "false",
+        "explanation": "Koding adalah menulis instruksi, pemrograman lebih luas (perencanaan, desain, pengujian).",
+        "points": 5,
+        "order": 3
+    },
+    {
+        "material_id": 23,
+        "question_type": "multiple_choice",
+        "difficulty": "medium",
+        "question_text": "Pemrograman yang lebih luas mencakup perencanaan hingga...",
+        "options": {
+            "A": "pemeliharaan",
+            "B": "pembelian",
+            "C": "pemasaran",
+            "D": "perjalanan"
+        },
+        "correct_answer": "A",
+        "explanation": "Pemrograman mencakup perencanaan, analisis, desain, implementasi, pengujian, dan pemeliharaan.",
+        "points": 10,
+        "order": 4
+    },
+    {
+        "material_id": 23,
+        "question_type": "multiple_choice",
+        "difficulty": "medium",
+        "question_text": "Posisi KKA terhadap Informatika adalah...",
+        "options": {
+            "A": "terintegrasi dan saling mendukung",
+            "B": "bertentangan",
+            "C": "tidak berkaitan",
+            "D": "menggantikan total"
+        },
+        "correct_answer": "A",
+        "explanation": "KKA terintegrasi dengan Informatika.",
+        "points": 10,
+        "order": 5
+    },
+    {
+        "material_id": 23,
+        "question_type": "short_answer",
+        "difficulty": "medium",
+        "question_text": "Apa kepanjangan dari KKA?",
+        "options": null,
+        "correct_answer": "koding dan kecerdasan artifisial",
+        "explanation": "Koding dan Kecerdasan Artifisial.",
+        "points": 15,
+        "order": 6
+    },
+    {
+        "material_id": 23,
+        "question_type": "drag_word",
+        "difficulty": "medium",
+        "question_text": "Urutkan tingkat pembelajaran KKA dari SD ke SMA/SMK.",
+        "options": {
+            "words": [
+                "pra-dasar (SD)",
+                "fase lanjut (SMP)",
+                "penguatan (SMA/SMK)"
+            ]
+        },
+        "correct_answer": "pra-dasar (SD)|fase lanjut (SMP)|penguatan (SMA/SMK)",
+        "explanation": "SD membangun pra-dasar, SMP melanjutkan, SMA/SMK memperkuat.",
+        "points": 10,
+        "order": 7
+    },
+    {
+        "material_id": 23,
+        "question_type": "true_false",
+        "difficulty": "medium",
+        "question_text": "KKA menekankan peserta didik hanya memakai teknologi.",
+        "options": null,
+        "correct_answer": "false",
+        "explanation": "KKA menekankan peserta didik mampu mencipta dan berinovasi.",
+        "points": 5,
+        "order": 8
+    },
+    {
+        "material_id": 24,
+        "question_type": "multiple_choice",
+        "difficulty": "medium",
+        "question_text": "Data yang berupa kategori atau atribut disebut data...",
+        "options": {
+            "A": "kualitatif",
+            "B": "kuantitatif",
+            "C": "digital",
+            "D": "biner"
+        },
+        "correct_answer": "A",
+        "explanation": "Data kualitatif berupa kategori/atribut.",
+        "points": 10,
+        "order": 1
+    },
+    {
+        "material_id": 24,
+        "question_type": "multiple_choice",
+        "difficulty": "medium",
+        "question_text": "Data yang diperoleh langsung dari sumber disebut data...",
+        "options": {
+            "A": "primer",
+            "B": "sekunder",
+            "C": "tiruan",
+            "D": "bawaan"
+        },
+        "correct_answer": "A",
+        "explanation": "Data primer berasal langsung dari sumber.",
+        "points": 10,
+        "order": 2
+    },
+    {
+        "material_id": 24,
+        "question_type": "multiple_choice",
+        "difficulty": "medium",
+        "question_text": "Proses membersihkan data yang berulang disebut...",
+        "options": {
+            "A": "deduplikasi",
+            "B": "duplikasi",
+            "C": "kompresi",
+            "D": "enkrripsi"
+        },
+        "correct_answer": "A",
+        "explanation": "Deduplikasi menghilangkan data yang berulang.",
+        "points": 10,
+        "order": 3
+    },
+    {
+        "material_id": 24,
+        "question_type": "short_answer",
+        "difficulty": "medium",
+        "question_text": "Sebutkan satu jenis data berdasarkan sifatnya (kualitatif/kuantitatif).",
+        "options": null,
+        "correct_answer": "kuantitatif",
+        "explanation": "Kualitatif (kategori) atau kuantitatif (bilangan).",
+        "points": 15,
+        "order": 4
+    },
+    {
+        "material_id": 24,
+        "question_type": "multiple_choice",
+        "difficulty": "medium",
+        "question_text": "Outlier dalam data adalah...",
+        "options": {
+            "A": "nilai ekstrem yang perlu dievaluasi",
+            "B": "nilai rata-rata",
+            "C": "data yang hilang",
+            "D": "format file"
+        },
+        "correct_answer": "A",
+        "explanation": "Outlier adalah nilai ekstrem yang perlu dievaluasi.",
+        "points": 10,
+        "order": 5
+    },
+    {
+        "material_id": 24,
+        "question_type": "drag_word",
+        "difficulty": "medium",
+        "question_text": "Urutkan alur pengelolaan data yang benar.",
+        "options": {
+            "words": [
+                "kumpulkan",
+                "olah",
+                "analisis",
+                "sajikan"
+            ]
+        },
+        "correct_answer": "kumpulkan|olah|analisis|sajikan",
+        "explanation": "Pengelolaan data: mengumpulkan, mengolah, menganalisis, menyajikan.",
+        "points": 10,
+        "order": 6
+    },
+    {
+        "material_id": 24,
+        "question_type": "true_false",
+        "difficulty": "medium",
+        "question_text": "Missing values berarti data hilang dan perlu penanganan.",
+        "options": null,
+        "correct_answer": "true",
+        "explanation": "Benar, data yang hilang perlu diisi/dikelola.",
+        "points": 5,
+        "order": 7
+    },
+    {
+        "material_id": 24,
+        "question_type": "multiple_choice",
+        "difficulty": "medium",
+        "question_text": "Komunikasi memiliki unsur komunikator, pesan, media, komunikan, dan...",
+        "options": {
+            "A": "efek",
+            "B": "biaya",
+            "C": "warna",
+            "D": "suara"
+        },
+        "correct_answer": "A",
+        "explanation": "Unsur komunikasi termasuk efek sebagai dampak pesan.",
+        "points": 10,
+        "order": 8
+    },
+    {
+        "material_id": 25,
+        "question_type": "multiple_choice",
+        "difficulty": "medium",
+        "question_text": "Hubungan KA, ML, dan Deep Learning yang benar adalah...",
+        "options": {
+            "A": "ML bagian dari KA, DL bagian dari ML",
+            "B": "KA bagian dari DL",
+            "C": "ketiganya sama",
+            "D": "DL bagian dari KA saja"
+        },
+        "correct_answer": "A",
+        "explanation": "KA adalah payung, ML di dalamnya, Deep Learning bagian dari ML.",
+        "points": 10,
+        "order": 1
+    },
+    {
+        "material_id": 25,
+        "question_type": "short_answer",
+        "difficulty": "medium",
+        "question_text": "Apa itu deepfake?",
+        "options": null,
+        "correct_answer": "konten palsu yang dibuat AI",
+        "explanation": "Deepfake adalah konten palsu (video/gambar) yang dibuat dengan AI.",
+        "points": 15,
+        "order": 2
+    },
+    {
+        "material_id": 25,
+        "question_type": "multiple_choice",
+        "difficulty": "medium",
+        "question_text": "Kenapa KA generatif bisa menghasilkan output yang salah?",
+        "options": {
+            "A": "karena tebakan probabilistik dari data latih",
+            "B": "karena listriknya lemah",
+            "C": "karena layarnya kecil",
+            "D": "karena bahasanya lama"
+        },
+        "correct_answer": "A",
+        "explanation": "Output KA generatif bersifat probabilistik berdasarkan data latih.",
+        "points": 10,
+        "order": 3
+    },
+    {
+        "material_id": 25,
+        "question_type": "true_false",
+        "difficulty": "medium",
+        "question_text": "Kualitas data latih sangat menentukan kualitas model KA.",
+        "options": null,
+        "correct_answer": "true",
+        "explanation": "Benar, data yang baik menghasilkan model yang baik.",
+        "points": 5,
+        "order": 4
+    },
+    {
+        "material_id": 25,
+        "question_type": "multiple_choice",
+        "difficulty": "medium",
+        "question_text": "Risiko etika dalam penggunaan KA mencakup...",
+        "options": {
+            "A": "bias dan privasi",
+            "B": "kenyamanan kursi",
+            "C": "harga kabel",
+            "D": "warna monitor"
+        },
+        "correct_answer": "A",
+        "explanation": "Bias dan privasi adalah risiko etika utama KA.",
+        "points": 10,
+        "order": 5
+    },
+    {
+        "material_id": 25,
+        "question_type": "drag_word",
+        "difficulty": "medium",
+        "question_text": "Urutkan prinsip kerja KA generatif.",
+        "options": {
+            "words": [
+                "data latih",
+                "model mempelajari pola",
+                "input baru",
+                "output baru"
+            ]
+        },
+        "correct_answer": "data latih|model mempelajari pola|input baru|output baru",
+        "explanation": "Prinsip kerja: data latih -> pola -> input -> output.",
+        "points": 10,
+        "order": 6
+    },
+    {
+        "material_id": 25,
+        "question_type": "multiple_choice",
+        "difficulty": "medium",
+        "question_text": "Approach KA selain Machine Learning adalah...",
+        "options": {
+            "A": "rule-based",
+            "B": "hanya manual",
+            "C": "hanya magis",
+            "D": "tidak ada"
+        },
+        "correct_answer": "A",
+        "explanation": "Ada rule-based, search/optimization, dan logic-based.",
+        "points": 10,
+        "order": 7
+    },
+    {
+        "material_id": 25,
+        "question_type": "short_answer",
+        "difficulty": "medium",
+        "question_text": "Sebutkan satu contoh risiko KA generatif.",
+        "options": null,
+        "correct_answer": "deepfake",
+        "explanation": "Deepfake, hoaks, bias, atau pelanggaran privasi.",
+        "points": 15,
+        "order": 8
+    },
+    {
+        "material_id": 26,
+        "question_type": "multiple_choice",
+        "difficulty": "hard",
+        "question_text": "KKA di SMA/SMK berfungsi sebagai mata pelajaran yang memberi fondasi dalam...",
+        "options": {
+            "A": "logika pemrograman dan analisis data",
+            "B": "seni lukis",
+            "C": "bermain musik",
+            "D": "ekonomi rumah tangga"
+        },
+        "correct_answer": "A",
+        "explanation": "KKA memberikan fondasi logika pemrograman, analisis data, dan AI.",
+        "points": 10,
+        "order": 1
+    },
+    {
+        "material_id": 26,
+        "question_type": "short_answer",
+        "difficulty": "hard",
+        "question_text": "Sebutkan salah satu cabang AI yang dipelajari di SMA.",
+        "options": null,
+        "correct_answer": "machine learning",
+        "explanation": "Machine Learning, NLP, atau Computer Vision.",
+        "points": 15,
+        "order": 2
+    },
+    {
+        "material_id": 26,
+        "question_type": "multiple_choice",
+        "difficulty": "hard",
+        "question_text": "Perbedaan koding dan pemrograman yang tepat adalah...",
+        "options": {
+            "A": "pemrograman lebih luas dari koding",
+            "B": "koding lebih luas",
+            "C": "sama persis",
+            "D": "tidak saling berhubungan"
+        },
+        "correct_answer": "A",
+        "explanation": "Pemrograman mencakup perencanaan, desain, pengujian, pemeliharaan; koding hanya menulis instruksi.",
+        "points": 10,
+        "order": 3
+    },
+    {
+        "material_id": 26,
+        "question_type": "true_false",
+        "difficulty": "hard",
+        "question_text": "KKA mendorong siswa menjadi pencipta, bukan hanya pengguna teknologi.",
+        "options": null,
+        "correct_answer": "true",
+        "explanation": "Benar, siswa diarahkan mencipta dan berinovasi.",
+        "points": 5,
+        "order": 4
+    },
+    {
+        "material_id": 26,
+        "question_type": "multiple_choice",
+        "difficulty": "hard",
+        "question_text": "Contoh kolaborasi manusia dan AI dalam pembelajaran adalah...",
+        "options": {
+            "A": "menggunakan AI untuk brainstorming ide",
+            "B": "menyalin tugas dari teman",
+            "C": "mematikan komputer",
+            "D": "mencetak dokumen"
+        },
+        "correct_answer": "A",
+        "explanation": "AI bisa membantu brainstorming dan evaluasi ide.",
+        "points": 10,
+        "order": 5
+    },
+    {
+        "material_id": 26,
+        "question_type": "multiple_choice",
+        "difficulty": "hard",
+        "question_text": "Analisis data dalam KKA bertujuan untuk...",
+        "options": {
+            "A": "mendukung pengambilan keputusan",
+            "B": "memperbanyak file",
+            "C": "menambah latihan fisik",
+            "D": "menghapus aplikasi"
+        },
+        "correct_answer": "A",
+        "explanation": "Analisis data membantu menyimpulkan dan mengambil keputusan.",
+        "points": 10,
+        "order": 6
+    },
+    {
+        "material_id": 26,
+        "question_type": "short_answer",
+        "difficulty": "hard",
+        "question_text": "Sebutkan satu kompetensi abad 21 (4C).",
+        "options": null,
+        "correct_answer": "critical thinking",
+        "explanation": "Critical Thinking, Creativity, Communication, Collaboration.",
+        "points": 15,
+        "order": 7
+    },
+    {
+        "material_id": 26,
+        "question_type": "drag_word",
+        "difficulty": "hard",
+        "question_text": "Urutkan langkah penyelesaian masalah dengan berpikir komputasional.",
+        "options": {
+            "words": [
+                "dekomposisi",
+                "pengenalan pola",
+                "abstraksi",
+                "algoritma"
+            ]
+        },
+        "correct_answer": "dekomposisi|pengenalan pola|abstraksi|algoritma",
+        "explanation": "Empat pilar BK: dekomposisi, pola, abstraksi, algoritma.",
+        "points": 10,
+        "order": 8
+    },
+    {
+        "material_id": 27,
+        "question_type": "multiple_choice",
+        "difficulty": "hard",
+        "question_text": "Langkah pertama dalam siklus kerja dengan AI adalah...",
+        "options": {
+            "A": "tentukan tujuan",
+            "B": "siapkan model",
+            "C": "deploy aplikasi",
+            "D": "hitung biaya"
+        },
+        "correct_answer": "A",
+        "explanation": "Siklus kerja dimulai dengan menentukan tujuan, target, audiens, dan batasan.",
+        "points": 10,
+        "order": 1
+    },
+    {
+        "material_id": 27,
+        "question_type": "multiple_choice",
+        "difficulty": "hard",
+        "question_text": "Sebelum memakai data untuk AI, data harus...",
+        "options": {
+            "A": "relevan dan aman",
+            "B": "berukuran besar tanpa cek",
+            "C": "dihapus semua",
+            "D": "dienkripsi ganda"
+        },
+        "correct_answer": "A",
+        "explanation": "Input/data harus relevan dan aman.",
+        "points": 10,
+        "order": 2
+    },
+    {
+        "material_id": 27,
+        "question_type": "short_answer",
+        "difficulty": "hard",
+        "question_text": "Sebutkan satu hal yang harus disiapkan sebelum kolaborasi manusia-KA.",
+        "options": null,
+        "correct_answer": "tujuan yang jelas",
+        "explanation": "Tujuan, target, audiens, atau batasan yang jelas.",
+        "points": 15,
+        "order": 3
+    },
+    {
+        "material_id": 27,
+        "question_type": "multiple_choice",
+        "difficulty": "hard",
+        "question_text": "Evaluasi hasil AI penting untuk...",
+        "options": {
+            "A": "memastikan output sesuai tujuan",
+            "B": "memperlambat kerja",
+            "C": "menambah biaya",
+            "D": "menghindari teknologi"
+        },
+        "correct_answer": "A",
+        "explanation": "Evaluasi memastikan output sesuai tujuan dan aman.",
+        "points": 10,
+        "order": 4
+    },
+    {
+        "material_id": 27,
+        "question_type": "true_false",
+        "difficulty": "hard",
+        "question_text": "Output AI selalu sesuai dengan tujuan awal.",
+        "options": null,
+        "correct_answer": "false",
+        "explanation": "Output AI perlu dievaluasi dan dikoreksi.",
+        "points": 5,
+        "order": 5
+    },
+    {
+        "material_id": 27,
+        "question_type": "drag_word",
+        "difficulty": "hard",
+        "question_text": "Urutkan siklus kerja dengan AI.",
+        "options": {
+            "words": [
+                "tentukan tujuan",
+                "siapkan input",
+                "susun instruksi",
+                "evaluasi hasil"
+            ]
+        },
+        "correct_answer": "tentukan tujuan|siapkan input|susun instruksi|evaluasi hasil",
+        "explanation": "Siklus: tujuan -> input -> instruksi -> evaluasi.",
+        "points": 10,
+        "order": 6
+    },
+    {
+        "material_id": 27,
+        "question_type": "multiple_choice",
+        "difficulty": "hard",
+        "question_text": "Kolaborasi manusia-KA yang baik adalah...",
+        "options": {
+            "A": "manusia memberi arah, AI membantu eksekusi",
+            "B": "AI tanpa campur tangan manusia",
+            "C": "manusia menolak AI",
+            "D": "menggantikan seluruh pekerjaan"
+        },
+        "correct_answer": "A",
+        "explanation": "Sinergi: manusia memberi arah, AI mempercepat eksekusi.",
+        "points": 10,
+        "order": 7
+    },
+    {
+        "material_id": 27,
+        "question_type": "short_answer",
+        "difficulty": "hard",
+        "question_text": "Apa kepanjangan dari AI?",
+        "options": null,
+        "correct_answer": "artificial intelligence",
+        "explanation": "Artificial Intelligence / Kecerdasan Artifisial.",
+        "points": 15,
+        "order": 8
+    },
+    {
+        "material_id": 28,
+        "question_type": "multiple_choice",
+        "difficulty": "hard",
+        "question_text": "Simbol flowchart yang menunjukkan proses adalah...",
+        "options": {
+            "A": "persegi panjang",
+            "B": "oval",
+            "C": "diamond",
+            "D": "panah"
+        },
+        "correct_answer": "A",
+        "explanation": "Persegi panjang melambangkan proses, oval start/end, diamond keputusan.",
+        "points": 10,
+        "order": 1
+    },
+    {
+        "material_id": 28,
+        "question_type": "multiple_choice",
+        "difficulty": "hard",
+        "question_text": "Pseudocode adalah...",
+        "options": {
+            "A": "penulisan algoritma mirip bahasa manusia",
+            "B": "kode yang sudah jadi",
+            "C": "bahasa mesin",
+            "D": "desain logo"
+        },
+        "correct_answer": "A",
+        "explanation": "Pseudocode menuliskan algoritma dengan bahasa yang mudah dibaca.",
+        "points": 10,
+        "order": 2
+    },
+    {
+        "material_id": 28,
+        "question_type": "short_answer",
+        "difficulty": "hard",
+        "question_text": "Sebutkan satu jenis error dalam pemrograman.",
+        "options": null,
+        "correct_answer": "syntax error",
+        "explanation": "Syntax error, runtime error, atau logic error.",
+        "points": 15,
+        "order": 3
+    },
+    {
+        "material_id": 28,
+        "question_type": "multiple_choice",
+        "difficulty": "hard",
+        "question_text": "Modularitas dalam algoritma berarti...",
+        "options": {
+            "A": "memecah program menjadi fungsi/prosedur",
+            "B": "menambah baris sebanyak mungkin",
+            "C": "menghapus semua fungsi",
+            "D": "menulis dalam satu baris"
+        },
+        "correct_answer": "A",
+        "explanation": "Modularitas membagi program menjadi modul/fungsi.",
+        "points": 10,
+        "order": 4
+    },
+    {
+        "material_id": 28,
+        "question_type": "drag_word",
+        "difficulty": "hard",
+        "question_text": "Susun struktur program yang benar.",
+        "options": {
+            "words": [
+                "input",
+                "proses",
+                "output"
+            ]
+        },
+        "correct_answer": "input|proses|output",
+        "explanation": "Struktur dasar: input -> proses -> output (IPO).",
+        "points": 10,
+        "order": 5
+    },
+    {
+        "material_id": 28,
+        "question_type": "multiple_choice",
+        "difficulty": "hard",
+        "question_text": "Debugging adalah proses...",
+        "options": {
+            "A": "mencari dan memperbaiki kesalahan kode",
+            "B": "menambah fitur",
+            "C": "mengkompilasi ulang OS",
+            "D": "membeli hardware"
+        },
+        "correct_answer": "A",
+        "explanation": "Debugging menemukan dan memperbaiki bug.",
+        "points": 10,
+        "order": 6
+    },
+    {
+        "material_id": 28,
+        "question_type": "true_false",
+        "difficulty": "hard",
+        "question_text": "Logic error menyebabkan program berhenti dengan pesan error.",
+        "options": null,
+        "correct_answer": "false",
+        "explanation": "Logic error tidak menyebabkan program berhenti, tapi hasilnya salah.",
+        "points": 5,
+        "order": 7
+    },
+    {
+        "material_id": 28,
+        "question_type": "multiple_choice",
+        "difficulty": "hard",
+        "question_text": "Struktur perulangan dalam algoritma contohnya...",
+        "options": {
+            "A": "for/while",
+            "B": "print",
+            "C": "input",
+            "D": "variabel"
+        },
+        "correct_answer": "A",
+        "explanation": "For dan while adalah struktur perulangan.",
+        "points": 10,
+        "order": 8
+    },
+    {
+        "material_id": 29,
+        "question_type": "multiple_choice",
+        "difficulty": "hard",
+        "question_text": "Dalam OOP, 'class' berperan sebagai...",
+        "options": {
+            "A": "cetak biru (blueprint)",
+            "B": "data nyata",
+            "C": "fungsi bawaan",
+            "D": "variabel lokal"
+        },
+        "correct_answer": "A",
+        "explanation": "Class adalah cetak biru, object adalah instance.",
+        "points": 10,
+        "order": 1
+    },
+    {
+        "material_id": 29,
+        "question_type": "multiple_choice",
+        "difficulty": "hard",
+        "question_text": "Attribute dalam OOP adalah...",
+        "options": {
+            "A": "data/properti dari objek",
+            "B": "fungsi dari objek",
+            "C": "kelas induk",
+            "D": "tipe data"
+        },
+        "correct_answer": "A",
+        "explanation": "Attribute adalah data/properti, method adalah perilaku.",
+        "points": 10,
+        "order": 2
+    },
+    {
+        "material_id": 29,
+        "question_type": "multiple_choice",
+        "difficulty": "hard",
+        "question_text": "Enkapsulasi bertujuan untuk...",
+        "options": {
+            "A": "menyembunyikan detail dan mengatur akses data",
+            "B": "memperbanyak method",
+            "C": "menghapus class",
+            "D": "mempercepat internet"
+        },
+        "correct_answer": "A",
+        "explanation": "Enkapsulasi menerapkan data hiding dengan getter/setter.",
+        "points": 10,
+        "order": 3
+    },
+    {
+        "material_id": 29,
+        "question_type": "short_answer",
+        "difficulty": "hard",
+        "question_text": "Apa istilah kelas turunan yang mewarisi sifat kelas induk?",
+        "options": null,
+        "correct_answer": "inheritance",
+        "explanation": "Inheritance (pewarisan).",
+        "points": 15,
+        "order": 4
+    },
+    {
+        "material_id": 29,
+        "question_type": "multiple_choice",
+        "difficulty": "hard",
+        "question_text": "Polimorfisme memungkinkan objek berbeda untuk...",
+        "options": {
+            "A": "merespons antarmuka dengan bentuk yang sesuai",
+            "B": "memiliki nama sama persis",
+            "C": "dihapus otomatis",
+            "D": "menggabung memori"
+        },
+        "correct_answer": "A",
+        "explanation": "Polimorfisme: objek berbeda merespons dengan cara sesuai (overriding/overloading).",
+        "points": 10,
+        "order": 5
+    },
+    {
+        "material_id": 29,
+        "question_type": "multiple_choice",
+        "difficulty": "hard",
+        "question_text": "Contoh bahasa yang mendukung OOP adalah...",
+        "options": {
+            "A": "Python",
+            "B": "HTML",
+            "C": "CSS",
+            "D": "Markdown"
+        },
+        "correct_answer": "A",
+        "explanation": "Python mendukung OOP; HTML/CSS/Markdown bukan bahasa pemrograman OOP.",
+        "points": 10,
+        "order": 6
+    },
+    {
+        "material_id": 29,
+        "question_type": "drag_word",
+        "difficulty": "hard",
+        "question_text": "Susun sintaks pembuatan objek dari class di Python.",
+        "options": {
+            "words": [
+                "class Mobil:",
+                "    def __init__(self):",
+                "mobil1 = Mobil()"
+            ]
+        },
+        "correct_answer": "class Mobil:|    def __init__(self):|mobil1 = Mobil()",
+        "explanation": "Definisikan class, buat constructor, lalu instansiasi objek.",
+        "points": 15,
+        "order": 7
+    },
+    {
+        "material_id": 29,
+        "question_type": "true_false",
+        "difficulty": "hard",
+        "question_text": "Kelas abstrak menyembunyikan detail implementasi.",
+        "options": null,
+        "correct_answer": "true",
+        "explanation": "Benar, kelas abstrak menonjolkan bagian penting.",
+        "points": 5,
+        "order": 8
+    },
+    {
+        "material_id": 29,
+        "question_type": "multiple_choice",
+        "difficulty": "hard",
+        "question_text": "One-hot encoding digunakan untuk...",
+        "options": {
+            "A": "mengubah kategori menjadi representasi numerik",
+            "B": "mengkompres gambar",
+            "C": "mengenkripsi password",
+            "D": "menambah data"
+        },
+        "correct_answer": "A",
+        "explanation": "One-hot encoding mengubah data kategorikal menjadi vektor biner.",
+        "points": 10,
+        "order": 9
+    },
+    {
+        "material_id": 29,
+        "question_type": "short_answer",
+        "difficulty": "hard",
+        "question_text": "Apa kepanjangan dari CRUD dalam integrasi database?",
+        "options": null,
+        "correct_answer": "create read update delete",
+        "explanation": "Create, Read, Update, Delete.",
+        "points": 15,
+        "order": 10
+    },
+    {
+        "material_id": 30,
+        "question_type": "multiple_choice",
+        "difficulty": "hard",
+        "question_text": "Kolaborasi manusia dan AI dalam kreasi konten menghasilkan...",
+        "options": {
+            "A": "sinergi kreativitas dan kemampuan generatif",
+            "B": "konten tanpa kreativitas",
+            "C": "hanya replika",
+            "D": "penghapusan seniman"
+        },
+        "correct_answer": "A",
+        "explanation": "Manusia memberi kreativitas, AI memberi kemampuan generatif.",
+        "points": 10,
+        "order": 1
+    },
+    {
+        "material_id": 30,
+        "question_type": "short_answer",
+        "difficulty": "hard",
+        "question_text": "Sebutkan satu teknik penyuntingan konten dengan bantuan AI.",
+        "options": null,
+        "correct_answer": "generasi gambar",
+        "explanation": "Generasi gambar, penyuntingan teks, atau produksi video.",
+        "points": 15,
+        "order": 2
+    },
+    {
+        "material_id": 30,
+        "question_type": "multiple_choice",
+        "difficulty": "hard",
+        "question_text": "AI generatif bisa membantu dalam...",
+        "options": {
+            "A": "menulis draf dan ide",
+            "B": "membayar tagihan",
+            "C": "menggoreng makanan",
+            "D": "membuat kursi"
+        },
+        "correct_answer": "A",
+        "explanation": "AI generatif membantu menulis, brainstorming, dan membuat draf.",
+        "points": 10,
+        "order": 3
+    },
+    {
+        "material_id": 30,
+        "question_type": "true_false",
+        "difficulty": "hard",
+        "question_text": "Konten yang dihasilkan AI tidak perlu dicek ulang faktanya.",
+        "options": null,
+        "correct_answer": "false",
+        "explanation": "Konten AI harus dicek ulang akurasi dan faktanya.",
+        "points": 5,
+        "order": 4
+    },
+    {
+        "material_id": 30,
+        "question_type": "multiple_choice",
+        "difficulty": "hard",
+        "question_text": "Yang perlu diperhatikan saat membuat konten dengan AI adalah...",
+        "options": {
+            "A": "hak cipta dan etika",
+            "B": "ukuran file saja",
+            "C": "warna tombol",
+            "D": "jumlah follower"
+        },
+        "correct_answer": "A",
+        "explanation": "Perhatikan hak cipta, etika, dan akurasi konten.",
+        "points": 10,
+        "order": 5
+    },
+    {
+        "material_id": 30,
+        "question_type": "multiple_choice",
+        "difficulty": "hard",
+        "question_text": "Teknik prompt yang memberi beberapa contoh disebut...",
+        "options": {
+            "A": "few-shot prompting",
+            "B": "zero-shot prompting",
+            "C": "random prompting",
+            "D": "blind prompting"
+        },
+        "correct_answer": "A",
+        "explanation": "Few-shot memberikan beberapa contoh untuk memandu model.",
+        "points": 10,
+        "order": 6
+    },
+    {
+        "material_id": 30,
+        "question_type": "drag_word",
+        "difficulty": "hard",
+        "question_text": "Urutkan alur pembuatan konten dengan AI.",
+        "options": {
+            "words": [
+                "tentukan ide",
+                "susun prompt",
+                "hasilkan draf",
+                "revisi dan terbitkan"
+            ]
+        },
+        "correct_answer": "tentukan ide|susun prompt|hasilkan draf|revisi dan terbitkan",
+        "explanation": "Alur kreasi konten berbantuan AI.",
+        "points": 10,
+        "order": 7
+    },
+    {
+        "material_id": 30,
+        "question_type": "short_answer",
+        "difficulty": "hard",
+        "question_text": "Apa yang dimaksud dengan sinergi manusia dan AI?",
+        "options": null,
+        "correct_answer": "kolaborasi kreativitas manusia dan kemampuan generatif AI",
+        "explanation": "Kolaborasi di mana manusia dan AI saling melengkapi.",
+        "points": 15,
+        "order": 8
+    },
+    {
+        "material_id": 31,
+        "question_type": "multiple_choice",
+        "difficulty": "hard",
+        "question_text": "Supervised learning menggunakan data yang...",
+        "options": {
+            "A": "berlabel",
+            "B": "tidak berlabel",
+            "C": "acak",
+            "D": "terenkripsi"
+        },
+        "correct_answer": "A",
+        "explanation": "Supervised learning memakai data berlabel.",
+        "points": 10,
+        "order": 1
+    },
+    {
+        "material_id": 31,
+        "question_type": "multiple_choice",
+        "difficulty": "hard",
+        "question_text": "Algoritma yang termasuk unsupervised learning adalah...",
+        "options": {
+            "A": "K-Means clustering",
+            "B": "Linear Regression",
+            "C": "Decision Tree",
+            "D": "KNN"
+        },
+        "correct_answer": "A",
+        "explanation": "K-Means adalah clustering (unsupervised).",
+        "points": 10,
+        "order": 2
+    },
+    {
+        "material_id": 31,
+        "question_type": "multiple_choice",
+        "difficulty": "hard",
+        "question_text": "Metrik untuk mengukur keakuratan model klasifikasi adalah...",
+        "options": {
+            "A": "accuracy",
+            "B": "volume",
+            "C": "latency",
+            "D": "harga"
+        },
+        "correct_answer": "A",
+        "explanation": "Accuracy, precision, recall, dan F1-score adalah metrik klasifikasi.",
+        "points": 10,
+        "order": 3
+    },
+    {
+        "material_id": 31,
+        "question_type": "short_answer",
+        "difficulty": "hard",
+        "question_text": "Sebutkan satu teknik NLP.",
+        "options": null,
+        "correct_answer": "sentiment analysis",
+        "explanation": "POS tagging, NER, sentiment analysis, machine translation, dll.",
+        "points": 15,
+        "order": 4
+    },
+    {
+        "material_id": 31,
+        "question_type": "multiple_choice",
+        "difficulty": "hard",
+        "question_text": "Overfitting terjadi ketika model...",
+        "options": {
+            "A": "terlalu cocok dengan data latih dan buruk pada data baru",
+            "B": "tidak belajar apa-apa",
+            "C": "terlalu lambat",
+            "D": "berukuran kecil"
+        },
+        "correct_answer": "A",
+        "explanation": "Overfitting = model terlalu menghafal data latih.",
+        "points": 10,
+        "order": 5
+    },
+    {
+        "material_id": 31,
+        "question_type": "multiple_choice",
+        "difficulty": "hard",
+        "question_text": "NER (Named Entity Recognition) digunakan untuk...",
+        "options": {
+            "A": "mengidentifikasi entitas seperti nama orang/lokasi",
+            "B": "mengganti font",
+            "C": "mengompresi file",
+            "D": "menambah gambar"
+        },
+        "correct_answer": "A",
+        "explanation": "NER mengidentifikasi entitas bernama.",
+        "points": 10,
+        "order": 6
+    },
+    {
+        "material_id": 31,
+        "question_type": "drag_word",
+        "difficulty": "hard",
+        "question_text": "Urutkan tahapan evaluasi model ML.",
+        "options": {
+            "words": [
+                "split data",
+                "latih model",
+                "uji pada data test",
+                "hitung metrik"
+            ]
+        },
+        "correct_answer": "split data|latih model|uji pada data test|hitung metrik",
+        "explanation": "Tahapan: split -> latih -> uji -> ukur metrik.",
+        "points": 10,
+        "order": 7
+    },
+    {
+        "material_id": 31,
+        "question_type": "true_false",
+        "difficulty": "hard",
+        "question_text": "Reinforcement learning menggunakan reward untuk belajar.",
+        "options": null,
+        "correct_answer": "true",
+        "explanation": "Benar, agen belajar dari reward dan lingkungan.",
+        "points": 5,
+        "order": 8
+    },
+    {
+        "material_id": 31,
+        "question_type": "multiple_choice",
+        "difficulty": "hard",
+        "question_text": "LLM (Large Language Model) umumnya berbasis arsitektur...",
+        "options": {
+            "A": "transformer",
+            "B": "neuron tunggal",
+            "C": "pohon biner",
+            "D": "daftar berantai"
+        },
+        "correct_answer": "A",
+        "explanation": "LLM berbasis arsitektur transformer.",
+        "points": 10,
+        "order": 9
+    },
+    {
+        "material_id": 36,
+        "question_type": "multiple_choice",
+        "difficulty": "hard",
+        "question_text": "Dalam pedagogi KKA, mengajar dipandang sebagai...",
+        "options": {
+            "A": "ilmu dan seni",
+            "B": "sekadar menyampaikan materi",
+            "C": "hukuman",
+            "D": "tugas administrasi"
+        },
+        "correct_answer": "A",
+        "explanation": "Mengajar adalah ilmu dan seni.",
+        "points": 10,
+        "order": 1
+    },
+    {
+        "material_id": 36,
+        "question_type": "short_answer",
+        "difficulty": "hard",
+        "question_text": "Sebutkan satu prinsip pedagogik KKA.",
+        "options": null,
+        "correct_answer": "kontekstual",
+        "explanation": "Kontekstual, student-centered, atau berbasis masalah.",
+        "points": 15,
+        "order": 2
+    },
+    {
+        "material_id": 36,
+        "question_type": "multiple_choice",
+        "difficulty": "hard",
+        "question_text": "Guru KKA perlu menguasai...",
+        "options": {
+            "A": "konten dan keterampilan mengajar",
+            "B": "hanya administrasi",
+            "C": "hanya alat tulis",
+            "D": "hanya absensi"
+        },
+        "correct_answer": "A",
+        "explanation": "Guru perlu menguasai konten dan keterampilan pedagogik.",
+        "points": 10,
+        "order": 3
+    },
+    {
+        "material_id": 36,
+        "question_type": "true_false",
+        "difficulty": "hard",
+        "question_text": "Pembelajaran KKA sebaiknya menyesuaikan kebutuhan siswa.",
+        "options": null,
+        "correct_answer": "true",
+        "explanation": "Benar, pembelajaran berpusat pada siswa.",
+        "points": 5,
+        "order": 4
+    },
+    {
+        "material_id": 36,
+        "question_type": "drag_word",
+        "difficulty": "hard",
+        "question_text": "Urutkan langkah pembelajaran berbasis proyek KKA.",
+        "options": {
+            "words": [
+                "identifikasi masalah",
+                "rancang solusi",
+                "buat prototipe",
+                "evaluasi"
+            ]
+        },
+        "correct_answer": "identifikasi masalah|rancang solusi|buat prototipe|evaluasi",
+        "explanation": "Langkah PjBL: masalah -> rancang -> prototipe -> evaluasi.",
+        "points": 10,
+        "order": 5
+    },
+    {
+        "material_id": 36,
+        "question_type": "short_answer",
+        "difficulty": "hard",
+        "question_text": "Apa tujuan pedagogi koding bagi guru?",
+        "options": null,
+        "correct_answer": "membekali guru mengajar KKA",
+        "explanation": "Membekali guru pengetahuan dan keterampilan mengajar KKA.",
+        "points": 15,
+        "order": 6
+    },
+    {
+        "material_id": 32,
+        "question_type": "multiple_choice",
+        "difficulty": "hard",
+        "question_text": "Untuk SMK, KKA dikaitkan dengan...",
+        "options": {
+            "A": "keahlian bidang (RPL, dll)",
+            "B": "seni teater",
+            "C": "olahraga",
+            "D": "musik klasik"
+        },
+        "correct_answer": "A",
+        "explanation": "KKA di SMK dipetakan berdasarkan keahlian seperti RPL.",
+        "points": 10,
+        "order": 1
+    },
+    {
+        "material_id": 32,
+        "question_type": "short_answer",
+        "difficulty": "hard",
+        "question_text": "Sebutkan satu keahlian SMK yang terhubung dengan AI.",
+        "options": null,
+        "correct_answer": "rpl",
+        "explanation": "RPL (Rekayasa Perangkat Lunak), dll.",
+        "points": 15,
+        "order": 2
+    },
+    {
+        "material_id": 32,
+        "question_type": "multiple_choice",
+        "difficulty": "hard",
+        "question_text": "Hierarki elemen KKA dimulai dari...",
+        "options": {
+            "A": "berpikir komputasional",
+            "B": "analisis data",
+            "C": "etika KA",
+            "D": "pengembangan KA"
+        },
+        "correct_answer": "A",
+        "explanation": "Berpikir komputasional adalah elemen fondasi.",
+        "points": 10,
+        "order": 3
+    },
+    {
+        "material_id": 32,
+        "question_type": "multiple_choice",
+        "difficulty": "hard",
+        "question_text": "AI-assisted coding membantu programmer untuk...",
+        "options": {
+            "A": "menulis kode lebih cepat",
+            "B": "menghapus program",
+            "C": "mengganti hardware",
+            "D": "mematikan server"
+        },
+        "correct_answer": "A",
+        "explanation": "AI-assisted coding mempercepat penulisan kode.",
+        "points": 10,
+        "order": 4
+    },
+    {
+        "material_id": 32,
+        "question_type": "true_false",
+        "difficulty": "hard",
+        "question_text": "SMK lebih fokus pada penerapan langsung KKA di dunia kerja.",
+        "options": null,
+        "correct_answer": "true",
+        "explanation": "Benar, SMK menekankan penerapan dan proyek akhir.",
+        "points": 5,
+        "order": 5
+    },
+    {
+        "material_id": 32,
+        "question_type": "multiple_choice",
+        "difficulty": "hard",
+        "question_text": "Analisis data dalam KKA membantu...",
+        "options": {
+            "A": "pengambilan keputusan",
+            "B": "memperbanyak file",
+            "C": "menambah lagu",
+            "D": "menghapal teks"
+        },
+        "correct_answer": "A",
+        "explanation": "Analisis data membantu keputusan berbasis data.",
+        "points": 10,
+        "order": 6
+    },
+    {
+        "material_id": 32,
+        "question_type": "short_answer",
+        "difficulty": "hard",
+        "question_text": "Sebutkan satu penerapan KKA di jurusan RPL.",
+        "options": null,
+        "correct_answer": "ai-assisted coding",
+        "explanation": "AI-assisted coding, pengembangan aplikasi, atau deployment.",
+        "points": 15,
+        "order": 7
+    },
+    {
+        "material_id": 32,
+        "question_type": "drag_word",
+        "difficulty": "hard",
+        "question_text": "Urutkan alur proyek akhir SMK berbasis KKA.",
+        "options": {
+            "words": [
+                "pemetaan kebutuhan",
+                "perancangan",
+                "implementasi",
+                "presentasi hasil"
+            ]
+        },
+        "correct_answer": "pemetaan kebutuhan|perancangan|implementasi|presentasi hasil",
+        "explanation": "Alur proyek: kebutuhan -> rancang -> implementasi -> presentasi.",
+        "points": 10,
+        "order": 8
+    },
+    {
+        "material_id": 33,
+        "question_type": "multiple_choice",
+        "difficulty": "hard",
+        "question_text": "Prompt yang baik menentukan...",
+        "options": {
+            "A": "kualitas output AI",
+            "B": "harga komputer",
+            "C": "kecepatan internet",
+            "D": "ukuran layar"
+        },
+        "correct_answer": "A",
+        "explanation": "Prompt yang baik menentukan kualitas output.",
+        "points": 10,
+        "order": 1
+    },
+    {
+        "material_id": 33,
+        "question_type": "short_answer",
+        "difficulty": "hard",
+        "question_text": "Sebutkan satu unsur prompt yang efektif.",
+        "options": null,
+        "correct_answer": "konteks",
+        "explanation": "Tugas, konteks, format, kriteria, atau batasan.",
+        "points": 15,
+        "order": 2
+    },
+    {
+        "material_id": 33,
+        "question_type": "multiple_choice",
+        "difficulty": "hard",
+        "question_text": "Zero-shot prompting artinya...",
+        "options": {
+            "A": "instruksi tanpa contoh",
+            "B": "instruksi dengan banyak contoh",
+            "C": "tanpa instruksi",
+            "D": "instruksi ganda"
+        },
+        "correct_answer": "A",
+        "explanation": "Zero-shot = tanpa contoh; few-shot = dengan contoh.",
+        "points": 10,
+        "order": 3
+    },
+    {
+        "material_id": 33,
+        "question_type": "multiple_choice",
+        "difficulty": "hard",
+        "question_text": "Menulis prompt yang jelas dan spesifik berguna untuk...",
+        "options": {
+            "A": "menghindari hasil ambigu",
+            "B": "memperlambat AI",
+            "C": "menambah biaya",
+            "D": "menyembunyikan data"
+        },
+        "correct_answer": "A",
+        "explanation": "Prompt spesifik menghasilkan output yang lebih tepat.",
+        "points": 10,
+        "order": 4
+    },
+    {
+        "material_id": 33,
+        "question_type": "true_false",
+        "difficulty": "hard",
+        "question_text": "Iterasi dan revisi prompt bisa meningkatkan kualitas output.",
+        "options": null,
+        "correct_answer": "true",
+        "explanation": "Benar, perbaiki prompt berdasarkan evaluasi.",
+        "points": 5,
+        "order": 5
+    },
+    {
+        "material_id": 33,
+        "question_type": "drag_word",
+        "difficulty": "hard",
+        "question_text": "Urutkan unsur prompt yang baik.",
+        "options": {
+            "words": [
+                "tugas",
+                "konteks",
+                "format",
+                "batasan"
+            ]
+        },
+        "correct_answer": "tugas|konteks|format|batasan",
+        "explanation": "Unsur prompt: tugas, konteks, format, kriteria, batasan.",
+        "points": 10,
+        "order": 6
+    },
+    {
+        "material_id": 33,
+        "question_type": "multiple_choice",
+        "difficulty": "hard",
+        "question_text": "KA generatif menghasilkan konten berdasarkan...",
+        "options": {
+            "A": "pola dari data latih",
+            "B": "tebakan acak tanpa data",
+            "C": "insting manusia",
+            "D": "cuaca"
+        },
+        "correct_answer": "A",
+        "explanation": "KA generatif mempelajari pola dari data latih.",
+        "points": 10,
+        "order": 7
+    },
+    {
+        "material_id": 33,
+        "question_type": "short_answer",
+        "difficulty": "hard",
+        "question_text": "Apa yang dimaksud dengan prompt engineering?",
+        "options": null,
+        "correct_answer": "menyusun instruksi untuk model AI",
+        "explanation": "Rekayasa instruksi agar output AI sesuai keinginan.",
+        "points": 15,
+        "order": 8
+    },
+    {
+        "material_id": 34,
+        "question_type": "multiple_choice",
+        "difficulty": "hard",
+        "question_text": "Bahasa pemrograman utama untuk KA adalah...",
+        "options": {
+            "A": "Python",
+            "B": "HTML",
+            "C": "CSS",
+            "D": "SQL saja"
+        },
+        "correct_answer": "A",
+        "explanation": "Python adalah bahasa utama untuk KA.",
+        "points": 10,
+        "order": 1
+    },
+    {
+        "material_id": 34,
+        "question_type": "multiple_choice",
+        "difficulty": "hard",
+        "question_text": "Library Python untuk machine learning adalah...",
+        "options": {
+            "A": "Scikit-learn",
+            "B": "Flutter",
+            "C": "Bootstrap",
+            "D": "Django ORM"
+        },
+        "correct_answer": "A",
+        "explanation": "Scikit-learn, TensorFlow, PyTorch untuk ML.",
+        "points": 10,
+        "order": 2
+    },
+    {
+        "material_id": 34,
+        "question_type": "multiple_choice",
+        "difficulty": "hard",
+        "question_text": "Confusion matrix digunakan untuk...",
+        "options": {
+            "A": "mengevaluasi hasil klasifikasi",
+            "B": "menambah data",
+            "C": "menampilkan gambar",
+            "D": "menyimpan password"
+        },
+        "correct_answer": "A",
+        "explanation": "Confusion matrix menampilkan TP, TN, FP, FN.",
+        "points": 10,
+        "order": 3
+    },
+    {
+        "material_id": 34,
+        "question_type": "short_answer",
+        "difficulty": "hard",
+        "question_text": "Sebutkan satu metrik evaluasi model ML.",
+        "options": null,
+        "correct_answer": "accuracy",
+        "explanation": "Accuracy, precision, recall, atau F1-score.",
+        "points": 15,
+        "order": 4
+    },
+    {
+        "material_id": 34,
+        "question_type": "multiple_choice",
+        "difficulty": "hard",
+        "question_text": "Fungsi utama pandas adalah...",
+        "options": {
+            "A": "mengelola data tabel",
+            "B": "menggambar grafik 3D",
+            "C": "membuat game",
+            "D": "menjalankan server"
+        },
+        "correct_answer": "A",
+        "explanation": "Pandas untuk manipulasi data; matplotlib untuk visualisasi.",
+        "points": 10,
+        "order": 5
+    },
+    {
+        "material_id": 34,
+        "question_type": "drag_word",
+        "difficulty": "hard",
+        "question_text": "Urutkan sintaks memuat data di Python.",
+        "options": {
+            "words": [
+                "import pandas as pd",
+                "df = pd.read_csv('data.csv')",
+                "df.head()"
+            ]
+        },
+        "correct_answer": "import pandas as pd|df = pd.read_csv('data.csv')|df.head()",
+        "explanation": "Urutan: import, baca file, lihat data.",
+        "points": 15,
+        "order": 6
+    },
+    {
+        "material_id": 34,
+        "question_type": "true_false",
+        "difficulty": "hard",
+        "question_text": "TensorFlow digunakan untuk deep learning.",
+        "options": null,
+        "correct_answer": "true",
+        "explanation": "Benar, TensorFlow/PyTorch untuk deep learning.",
+        "points": 5,
+        "order": 7
+    },
+    {
+        "material_id": 34,
+        "question_type": "multiple_choice",
+        "difficulty": "hard",
+        "question_text": "Tokenization dalam LLM adalah...",
+        "options": {
+            "A": "memecah teks menjadi token",
+            "B": "menambah token",
+            "C": "menghapus token",
+            "D": "menggabung kata"
+        },
+        "correct_answer": "A",
+        "explanation": "Tokenization memecah teks menjadi unit token.",
+        "points": 10,
+        "order": 8
+    },
+    {
+        "material_id": 35,
+        "question_type": "multiple_choice",
+        "difficulty": "hard",
+        "question_text": "Untuk jurusan RPL, AI dapat dimanfaatkan untuk...",
+        "options": {
+            "A": "AI-assisted coding dan pengembangan aplikasi",
+            "B": "menggoreng makanan",
+            "C": "menjahit baju",
+            "D": "menanam padi"
+        },
+        "correct_answer": "A",
+        "explanation": "RPL memanfaatkan AI untuk koding dan aplikasi.",
+        "points": 10,
+        "order": 1
+    },
+    {
+        "material_id": 35,
+        "question_type": "short_answer",
+        "difficulty": "hard",
+        "question_text": "Sebutkan satu sektor industri yang memakai KA.",
+        "options": null,
+        "correct_answer": "kesehatan",
+        "explanation": "Kesehatan, transportasi, keuangan, manufaktur, dll.",
+        "points": 15,
+        "order": 2
+    },
+    {
+        "material_id": 35,
+        "question_type": "multiple_choice",
+        "difficulty": "hard",
+        "question_text": "Proyek akhir SMK berbasis KA biasanya diakhiri dengan...",
+        "options": {
+            "A": "deployment dan presentasi",
+            "B": "penghapusan data",
+            "C": "pembelian server baru",
+            "D": "penutupan aplikasi"
+        },
+        "correct_answer": "A",
+        "explanation": "Proyek diakhiri dengan deployment dan presentasi.",
+        "points": 10,
+        "order": 3
+    },
+    {
+        "material_id": 35,
+        "question_type": "true_false",
+        "difficulty": "hard",
+        "question_text": "KA dapat membantu meningkatkan produktivitas di dunia kerja.",
+        "options": null,
+        "correct_answer": "true",
+        "explanation": "Benar, KA mengotomasi dan mempercepat pekerjaan.",
+        "points": 5,
+        "order": 4
+    },
+    {
+        "material_id": 35,
+        "question_type": "multiple_choice",
+        "difficulty": "hard",
+        "question_text": "Penerapan AI yang bertanggung jawab berarti...",
+        "options": {
+            "A": "memperhatikan etika dan dampak sosial",
+            "B": "mengabaikan privasi",
+            "C": "memakai data tanpa izin",
+            "D": "menyembunyikan bias"
+        },
+        "correct_answer": "A",
+        "explanation": "AI bertanggung jawab memperhatikan etika, privasi, dan dampak.",
+        "points": 10,
+        "order": 5
+    },
+    {
+        "material_id": 35,
+        "question_type": "drag_word",
+        "difficulty": "hard",
+        "question_text": "Urutkan tahapan proyek AI di dunia kerja.",
+        "options": {
+            "words": [
+                "rumuskan masalah",
+                "kumpulkan data",
+                "latih model",
+                "deploy"
+            ]
+        },
+        "correct_answer": "rumuskan masalah|kumpulkan data|latih model|deploy",
+        "explanation": "Tahapan: masalah -> data -> model -> deploy.",
+        "points": 10,
+        "order": 6
+    },
+    {
+        "material_id": 35,
+        "question_type": "multiple_choice",
+        "difficulty": "hard",
+        "question_text": "Deployment model AI berarti...",
+        "options": {
+            "A": "menempatkan model agar bisa dipakai pengguna",
+            "B": "menghapus model",
+            "C": "melatih ulang manual",
+            "D": "mengubah bahasa"
+        },
+        "correct_answer": "A",
+        "explanation": "Deployment membuat model siap dipakai (API/aplikasi).",
+        "points": 10,
+        "order": 7
+    },
+    {
+        "material_id": 35,
+        "question_type": "short_answer",
+        "difficulty": "hard",
+        "question_text": "Apa fungsi dari pipeline data dalam proyek AI?",
+        "options": null,
+        "correct_answer": "mengalirkan data dari sumber ke model",
+        "explanation": "Pipeline data mengalirkan dan memproses data menuju model.",
+        "points": 15,
+        "order": 8
+    }
+]

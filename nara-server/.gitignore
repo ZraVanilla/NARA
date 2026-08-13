@@ -1,0 +1,17 @@
+.env
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+env/
+.idea/
+.vscode/
+*.db
+*.sqlite3
+postgres_data/
+migrations/versions/*
+!migrations/versions/.gitkeep

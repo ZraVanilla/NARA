@@ -1,0 +1,23 @@
+# NARA — ESP32-S3 N16R8 (16MB flash, 8MB octal PSRAM)
+# Board bread-compact-wifi-s3cam. Persisten di sdkconfig.defaults agar
+# tidak hilang saat idf.py set-target / fullclean.
+
+# Flash 16MB (N16R8)
+CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y
+CONFIG_ESPTOOLPY_FLASHSIZE="16MB"
+
+# PSRAM octal (8MB, module N16R8) dengan malloc dari PSRAM
+CONFIG_SPIRAM=y
+CONFIG_SPIRAM_MODE_OCT=y
+# CONFIG_SPIRAM_MODE_QUAD is not set
+CONFIG_SPIRAM_SPEED_80M=y
+# CONFIG_SPIRAM_SPEED_40M is not set
+CONFIG_SPIRAM_USE_MALLOC=y
+
+# Custom partition table (app 4MB + storage SPIFFS untuk GIF wajah)
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+
+# TLS: sertifikat CA publik (ngrok/Let's Encrypt) via cert bundle
+CONFIG_MBEDTLS_CERTIFICATE_BUNDLE=y
+CONFIG_MBEDTLS_CERTIFICATE_BUNDLE_DEFAULT_FULL=y

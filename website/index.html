@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NARA — Nalar, Algoritma, Rekayasa & AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ===== AUTH SCREEN ===== -->
+<div id="auth-screen">
+    <div class="auth-container">
+        <div class="auth-card card">
+            <div class="auth-header">
+                <div class="logo">
+                    <div class="logo-dot"></div>
+                    NARA
+                </div>
+                <p id="auth-subtitle">Platform pembelajaran KKA Indonesia</p>
+            </div>
+
+            <!-- Login Form -->
+            <form id="login-form" class="auth-form">
+                <h2>Masuk</h2>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="login-email" placeholder="email@contoh.id" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="login-password" placeholder="••••••••" required>
+                </div>
+                <div id="login-error" class="form-error" style="display:none;"></div>
+                <button type="submit" class="btn btn-black" style="width:100%;">Masuk</button>
+                <div class="auth-divider">atau</div>
+                <button type="button" class="btn btn-black" style="width:100%;" id="google-login-button">Login with Google</button>
+                <p class="auth-switch">Belum punya akun? <a href="#" id="show-register">Daftar</a></p>
+            </form>
+
+            <!-- Register Form -->
+            <form id="register-form" class="auth-form" style="display:none;">
+                <h2>Daftar</h2>
+                <div class="form-group">
+                    <label>Nama Lengkap</label>
+                    <input type="text" id="reg-name" placeholder="Nama kamu" required>
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="reg-email" placeholder="email@contoh.id" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="reg-password" placeholder="Min. 8 karakter" required minlength="8">
+                </div>
+                <div class="form-group">
+                    <label>Jenjang Pendidikan</label>
+                    <select id="reg-level" required>
+                        <option value="">Pilih jenjang</option>
+                        <option value="SD">SD</option>
+                        <option value="SMP">SMP</option>
+                        <option value="SMA">SMA / SMK</option>
+                    </select>
+                </div>
+                <div id="reg-error" class="form-error" style="display:none;"></div>
+                <button type="submit" class="btn btn-primary" style="width:100%;">Daftar</button>
+                <p class="auth-switch">Sudah punya akun? <a href="#" id="show-login">Masuk</a></p>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ===== MAIN APP ===== -->
+<div id="app-screen" style="display:none;">
+    <div class="mobile-topbar">
+        <div class="mobile-topbar-logo">
+            <div class="logo-dot"></div>
+            <span>NARA</span>
+        </div>
+        <div class="mobile-topbar-actions">
+            <button class="mobile-topbar-btn" id="mobile-profile-btn">Profil</button>
+            <button class="mobile-topbar-btn mobile-topbar-logout" id="mobile-logout-btn">Keluar</button>
+        </div>
+    </div>
+    <div class="app-container">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div class="logo">
+                <div class="logo-dot"></div>
+                NARA
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-item active" data-view="dashboard">
+                    <span class="nav-icon">&#9679;</span> Dashboard
+                </div>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-title">Pembelajaran</div>
+                <div class="nav-item" data-view="belajar"><span class="nav-icon">&#9679;</span> Belajar</div>
+                <div class="nav-item" data-view="latihan"><span class="nav-icon">&#9679;</span> Latihan</div>
+                <div class="nav-item" data-view="coding"><span class="nav-icon">&#9679;</span> Coding Lab</div>
+                <div class="nav-item" data-view="tutor"><span class="nav-icon">&#9679;</span> AI Tutor</div>
+                <div class="nav-item" data-view="progress"><span class="nav-icon">&#9679;</span> Progress</div>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-title">Sistem</div>
+                <div class="nav-item" data-view="device"><span class="nav-icon">&#9679;</span> NARA Device</div>
+                <div class="nav-item" data-view="profile"><span class="nav-icon">&#9679;</span> Profile</div>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="device-indicator" id="sidebar-device">
+                    <span class="status-dot offline"></span>
+                    <span id="sidebar-device-text">No Device</span>
+                </div>
+                <button class="btn btn-white" style="width:100%;margin-top:12px;" id="btn-logout">Keluar</button>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+
+            <!-- DASHBOARD -->
+            <div id="view-dashboard" class="view active">
+                <div class="header-welcome">
+                    <h1 id="dash-greeting">Selamat datang</h1>
+                    <p id="dash-level">Memuat...</p>
+                </div>
+                <div class="grid-2" style="margin-bottom:32px;">
+                    <div class="card progress-card">
+                        <h3 class="card-label">PROGRES BELAJAR</h3>
+                        <div class="progress-big" id="dash-progress-pct">--%</div>
+                        <div class="progress-bar"><div class="progress-fill" id="dash-progress-bar" style="width:0%;"></div></div>
+                        <p class="progress-sub" id="dash-progress-sub">Memuat data...</p>
+                    </div>
+                    <div class="card device-card" id="dash-device-card">
+                        <h3 style="margin-bottom:12px;">NARA Device</h3>
+                        <p id="dash-device-status"><span class="status-dot offline"></span> Tidak terhubung</p>
+                        <p class="device-detail" id="dash-device-detail"></p>
+                        <button class="btn btn-pink" style="margin-top:16px;width:100%;" id="dash-sync-btn" disabled>Sync Now</button>
+                    </div>
+                </div>
+                <h2 style="margin-bottom:16px;">Quick Actions</h2>
+                <div class="grid-4" style="margin-bottom:32px;" id="dash-quick-actions"></div>
+                <div class="grid-2">
+                    <div>
+                        <h2 style="margin-bottom:16px;">Lanjutkan Belajar</h2>
+                        <div id="dash-continue"></div>
+                    </div>
+                    <div>
+                        <h2 style="margin-bottom:16px;">Rekomendasi</h2>
+                        <div class="card" style="background:var(--black);color:var(--white);">
+                            <h3>Target Selanjutnya</h3>
+                            <div id="dash-recommendations" style="margin-top:12px;">
+                                <p style="opacity:0.7;">Selesaikan lebih banyak materi untuk rekomendasi.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BELAJAR -->
+            <div id="view-belajar" class="view">
+                <div class="header-welcome">
+                    <h1>Belajar</h1>
+                    <p>Jelajahi materi KKA berdasarkan jenjang pendidikanmu</p>
+                </div>
+                <div class="search-bar">
+                    <input type="text" placeholder="Cari materi..." id="search-materials">
+                </div>
+                <div class="pills" id="material-pills"></div>
+                <div class="pills" id="subject-pills" style="margin-top:-8px;">
+                    <div class="pill active" data-filter="all">Semua Mata Pelajaran</div>
+                    <div class="pill" data-filter="Algoritma">Algoritma</div>
+                    <div class="pill" data-filter="Pemrograman">Pemrograman</div>
+                    <div class="pill" data-filter="Web">Web</div>
+                    <div class="pill" data-filter="AI">Kecerdasan Artifisial</div>
+                </div>
+                <div class="material-grid" id="material-list"></div>
+            </div>
+
+            <!-- LATIHAN -->
+            <div id="view-latihan" class="view">
+                <div class="header-welcome">
+                    <h1>Latihan KKA</h1>
+                    <p id="latihan-info">Pilih sesi latihan</p>
+                </div>
+                <div class="latihan-container" id="latihan-container"></div>
+            </div>
+
+            <!-- CODING LAB -->
+            <div id="view-coding" class="view">
+                <div class="header-welcome" style="display:flex;justify-content:space-between;align-items:center;">
+                    <div>
+                        <h1>Coding Lab</h1>
+                        <p>Tulis kode, jalankan, dapatkan analisis AI</p>
+                    </div>
+                    <select id="coding-exercise-select" class="select-pill">
+                        <option value="">Pilih latihan...</option>
+                    </select>
+                </div>
+                <div class="coding-layout">
+                    <div>
+                        <h3 style="margin-bottom:12px;">Soal</h3>
+                        <div class="card" style="margin-bottom:16px;box-shadow:none;" id="coding-question">
+                            <p>Pilih latihan coding untuk memulai.</p>
+                        </div>
+                        <h3 style="margin-bottom:12px;">Code Editor</h3>
+                        <textarea class="code-editor" id="coding-editor" placeholder="# Tulis kode Python di sini...
+print('Hello NARA!')" spellcheck="false"></textarea>
+                        <div style="display:flex;gap:8px;margin-top:12px;">
+                            <button class="btn btn-black" id="coding-run">Run Code</button>
+                            <button class="btn btn-primary" id="coding-submit">Submit</button>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 style="margin-bottom:12px;">Output</h3>
+                        <div class="preview-frame" id="coding-output">
+                            <p style="opacity:0.5;">Output akan muncul di sini...</p>
+                        </div>
+                        <div class="ai-analysis" id="coding-analysis" style="display:none;">
+                            <h3>AI Code Analysis</h3>
+                            <div id="coding-analysis-content"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI TUTOR -->
+            <div id="view-tutor" class="view">
+                <div class="header-welcome">
+                    <h1>NARA Tutor</h1>
+                    <p>Asisten belajar AI pribadimu</p>
+                </div>
+                <div class="chat-container">
+                    <div class="chat-messages" id="tutor-messages">
+                        <div class="message nara" id="tutor-welcome">
+                            Halo! Aku NARA Tutor. Aku siap membantu kamu belajar KKA. Ada yang bisa aku bantu?
+                        </div>
+                    </div>
+                    <div class="quick-prompts" id="tutor-prompts">
+                        <div class="pill prompt-pill" data-prompt="Jelaskan lebih sederhana">Jelaskan lebih sederhana</div>
+                        <div class="pill prompt-pill" data-prompt="Berikan contoh">Berikan contoh</div>
+                        <div class="pill prompt-pill" data-prompt="Berikan analogi">Berikan analogi</div>
+                        <div class="pill prompt-pill" data-prompt="Buat soal latihan">Buat soal latihan</div>
+                    </div>
+                    <div class="chat-input">
+                        <input type="text" placeholder="Ketik pesan..." id="tutor-input">
+                        <button class="btn btn-pink" id="tutor-send">Kirim</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PROGRESS -->
+            <div id="view-progress" class="view">
+                <div class="header-welcome">
+                    <h1>Progres Belajar</h1>
+                    <p>Pantau perjalanan KKA-mu</p>
+                </div>
+                <div class="grid-2" style="margin-bottom:32px;">
+                    <div class="card">
+                        <h2>Progres Keseluruhan</h2>
+                        <div class="progress-big" style="color:var(--blue);" id="prog-overall-pct">--%</div>
+                        <p id="prog-overall-sub"></p>
+                    </div>
+                    <div class="card" style="background:var(--pink);color:var(--white);">
+                        <h2>Streak Belajar</h2>
+                        <div class="progress-big" id="prog-streak">0</div>
+                        <p>hari berturut-turut</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <h2 style="margin-bottom:24px;">Penguasaan Materi</h2>
+                    <div id="prog-subjects"></div>
+                </div>
+            </div>
+
+            <!-- DEVICE -->
+            <div id="view-device" class="view">
+                <div class="header-welcome">
+                    <h1>NARA Device</h1>
+                    <p>Kelola perangkat pembelajaran fisikmu</p>
+                </div>
+                <div class="grid-2">
+                    <div class="card" style="text-align:center;background:var(--black);color:var(--white);" id="device-visual-card">
+                        <div class="device-avatar">NARA</div>
+                        <h2 id="device-name-display">--</h2>
+                        <p style="opacity:0.8;margin-bottom:24px;">ESP32-S3 WROOM</p>
+                        <div class="device-info-box" id="device-info-box">
+                            <p>Status: <span id="device-status-text">Offline</span></p>
+                            <p>Mode: <span id="device-mode-text">--</span></p>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="card" style="margin-bottom:24px;">
+                            <h3>Pairing</h3>
+                            <p style="font-size:14px;opacity:0.7;margin:8px 0 16px;">Hubungkan NARA Device dengan akunmu</p>
+                            <div style="display:flex;gap:8px;">
+                                <input type="text" placeholder="Kode pairing" id="pair-code" style="flex:1;padding:12px;border:2px solid var(--black);border-radius:8px;font-family:inherit;">
+                                <button class="btn btn-primary" id="pair-btn">Pair</button>
+                            </div>
+                            <div id="pair-result" style="margin-top:8px;font-size:14px;"></div>
+                        </div>
+                        <div class="card">
+                            <h3>Quick Actions</h3>
+                            <div style="display:flex;flex-direction:column;gap:12px;margin-top:16px;">
+                                <button class="btn btn-primary" id="device-sync-btn">Sync Now</button>
+                                <button class="btn btn-pink" id="device-voice-btn">Test Voice</button>
+                                <button class="btn btn-black" id="device-reboot-btn">Reboot</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PROFILE -->
+            <div id="view-profile" class="view">
+                <div class="header-welcome">
+                    <h1>Profile</h1>
+                    <p>Kelola informasi akunmu</p>
+                </div>
+                <div class="card" style="max-width:600px;">
+                    <div class="profile-header">
+                        <div class="profile-avatar" id="profile-avatar">?</div>
+                        <div>
+                            <h2 id="profile-name">--</h2>
+                            <p id="profile-email" style="opacity:0.7;">--</p>
+                        </div>
+                    </div>
+                    <div class="profile-details" id="profile-details"></div>
+                    <button class="btn btn-black" style="margin-top:32px;width:100%;" id="profile-edit-btn">Ubah Jenjang</button>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- ===== MATERIAL MODAL ===== -->
+    <div id="material-modal" class="modal" style="display:none;">
+        <div class="modal-overlay" onclick="_closeMaterialModal()"></div>
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2 id="material-modal-title">Materi</h2>
+                <button class="modal-close" onclick="_closeMaterialModal()">&times;</button>
+            </div>
+            <div class="modal-meta" id="material-modal-meta"></div>
+            <div id="material-modal-body" class="modal-body"></div>
+            <div class="modal-footer">
+                <button class="btn btn-black" id="material-prev-btn" onclick="window._materialPage(-1)">&larr; Sebelumnya</button>
+                <span id="material-page-ind" class="material-page-ind">1/1</span>
+                <button class="btn btn-primary" id="material-next-btn" onclick="window._materialPage(1)">Selanjutnya &rarr;</button>
+            </div>
+            <div style="padding:0 24px 20px;">
+                <button class="btn btn-pink" style="width:100%;" id="material-done-btn">Tandai Selesai</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MOBILE NAV -->
+    <nav class="mobile-nav">
+        <div class="mobile-nav-item active" data-view="dashboard">Beranda</div>
+        <div class="mobile-nav-item" data-view="belajar">Belajar</div>
+        <div class="mobile-nav-item" data-view="latihan">Latihan</div>
+        <div class="mobile-nav-item" data-view="coding">Code</div>
+        <div class="mobile-nav-item" data-view="tutor">NARA</div>
+        <div class="mobile-nav-item" data-view="progress">Stats</div>
+    </nav>
+
+    <!-- LEVEL MODAL -->
+    <div id="level-modal" class="modal" style="display:none;">
+        <div class="modal-overlay" onclick="document.getElementById('level-modal').style.display='none'"></div>
+        <div class="modal-card" style="max-width:420px;">
+            <div class="modal-header">
+                <h2>Ubah Jenjang Pendidikan</h2>
+                <button class="modal-close" onclick="document.getElementById('level-modal').style.display='none'">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p style="font-size:14px;opacity:0.7;margin-bottom:16px;">Pilih jenjang pendidikanmu agar materi dan latihan sesuai.</p>
+                <select id="level-select" class="select-pill" style="width:100%;padding:14px;border:var(--border);border-radius:8px;">
+                    <option value="">-- Pilih Jenjang --</option>
+                    <option value="SD-5">SD Kelas 5</option>
+                    <option value="SD-6">SD Kelas 6</option>
+                    <option value="SMP-7">SMP Kelas 7</option>
+                    <option value="SMP-8">SMP Kelas 8</option>
+                    <option value="SMP-9">SMP Kelas 9</option>
+                    <option value="SMA-10">SMA Kelas 10</option>
+                    <option value="SMA-11">SMA Kelas 11</option>
+                    <option value="SMA-12">SMA Kelas 12</option>
+                    <option value="SMK-10">SMK Kelas 10</option>
+                    <option value="SMK-11">SMK Kelas 11</option>
+                    <option value="SMK-12">SMK Kelas 12</option>
+                </select>
+                <div id="level-result" style="margin-top:12px;font-size:14px;"></div>
+                <button class="btn btn-primary" style="width:100%;margin-top:16px;" id="level-save-btn">Simpan</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
