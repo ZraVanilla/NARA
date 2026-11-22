@@ -117,7 +117,9 @@ class MQTTService:
                 break
             await asyncio.sleep(0.5)
         else:
-            logger.warning("MQTT connection timeout — continuing without broker")
+            logger.warning(
+                "MQTT connection timeout — API is running without device messaging"
+            )
 
     async def disconnect(self):
         if self.client:
@@ -133,7 +135,11 @@ class MQTTService:
         command_id: int | None = None,
     ):
         if not self.client or not self.client.is_connected():
-            logger.error("MQTT not connected, cannot publish")
+            logger.error(
+                "MQTT not connected, cannot publish",
+                device_id=device_id,
+                command=command,
+            )
             return False
 
         topic = self._build_topic(f"device/{device_id}/command")
@@ -145,7 +151,7 @@ class MQTTService:
 
         result = self.client.publish(topic, json.dumps(msg), qos=1)
         logger.info("MQTT publish", topic=topic, command=command, mid=result.mid)
-        return True
+        return result.rc == mqtt.MQTT_ERR_SUCCESS
 
     @property
     def connected(self) -> bool:

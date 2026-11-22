@@ -1,4 +1,4 @@
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, EmailStr, Field
 from typing import Optional
 from app.auth.schemas import UserResponse
 
@@ -15,8 +15,8 @@ class TokenPairResponse(BaseModel):
 
 
 class PasswordChangeRequest(BaseModel):
-    old_password: str
-    new_password: str
+    old_password: str = Field(..., min_length=1, max_length=72)
+    new_password: str = Field(..., min_length=8, max_length=72)
 
 
 class PasswordResetRequest(BaseModel):
@@ -25,7 +25,7 @@ class PasswordResetRequest(BaseModel):
 
 class PasswordResetConfirm(BaseModel):
     token: str
-    new_password: str
+    new_password: str = Field(..., min_length=8, max_length=72)
 
 
 class UserUpdateProfile(BaseModel):

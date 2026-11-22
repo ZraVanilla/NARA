@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func
 
+from app.core.config import settings
 from app.core.database import get_session
 from app.auth.dependencies import get_current_user_dependency
 from app.auth.models import User
@@ -13,8 +14,46 @@ from app.coding_lab.schemas import (
     CodeSubmit, SubmissionOut, SubmissionListItem, SubmissionListResponse,
 )
 from app.coding_lab.sandbox import run_python_sandbox
+from app.practice.router import _speak_to_paired_device
+from app.core.logging import get_logger
 
+logger = get_logger(__name__)
 router = APIRouter(prefix="/api/v1/coding-lab", tags=["coding_lab"])
+
+
+def _build_coding_speech(exercise: CodingLabExercise, sandbox_result: dict) -> str:
+    """Bangun narasi suara ramah siswa untuk dibacakan oleh konsol IoT NARA."""
+    res = sandbox_result.get("result", "error")
+    title = exercise.title or "latihan coding"
+    if res == "passed":
+        return f"Mantap! Kode kamu untuk {title} berhasil lulus semua pengujian. Lanjutkan ke tantangan berikutnya ya!"
+
+    if res == "timeout":
+        return f"Program kamu di {title} berhenti karena terlalu lama berjalan. Kemungkinan ada perulangan tanpa henti, coba cek kondisi loop kamu ya."
+
+    if res == "error":
+        err = (sandbox_result.get("error_message") or "").strip()
+        last_line = next((ln.strip() for ln in reversed(err.splitlines()) if ln.strip()), "")
+        if "SyntaxError" in last_line:
+            hint = "Ada kesalahan penulisan sintaks Python, misalnya tanda titik dua, kurung, atau tanda kutip yang kurang."
+        elif "IndentationError" in last_line:
+            hint = "Ada kesalahan indentasi atau spasi di awal baris kode kamu."
+        elif "NameError" in last_line:
+            hint = "Ada nama variabel atau fungsi yang belum didefinisikan atau salah ketik."
+        elif "TypeError" in last_line:
+            hint = "Ada tipe data yang tidak cocok saat dioperasikan, misalnya menggabungkan teks dengan angka."
+        elif "ZeroDivisionError" in last_line:
+            hint = "Kode kamu mencoba membagi angka dengan nol."
+        else:
+            hint = f"Terjadi error saat menjalankan kode: {last_line[:120]}" if last_line else "Terjadi error saat menjalankan kode."
+        return f"Ups, kode kamu di {title} masih ada error. {hint} Coba perbaiki lalu jalankan lagi ya."
+
+    # failed (output / test case mismatch)
+    got = (sandbox_result.get("output") or "").strip()
+    expected = (exercise.expected_output or "").strip()
+    if got and expected:
+        return f"Hasil kode {title} belum tepat. Output kamu adalah {got[:60]}, sedangkan yang diharapkan adalah {expected[:60]}. Coba periksa lagi logikanya ya."
+    return f"Hasil kode {title} masih belum sesuai target pengujian. Coba periksa kembali alur kode kamu ya."
 
 
 # ── Exercises ──
@@ -72,6 +111,12 @@ async def submit_code(
     session: AsyncSession = Depends(get_session),
     current_user: User = Depends(get_current_user_dependency),
 ):
+    if not settings.CODING_LAB_EXECUTION_ENABLED:
+        raise HTTPException(
+            status_code=503,
+            detail="Coding Lab code execution is disabled by server configuration",
+        )
+
     ex = (await session.execute(
         select(CodingLabExercise).where(CodingLabExercise.id == exercise_id)
     )).scalar_one_or_none()
@@ -109,6 +154,13 @@ async def submit_code(
     session.add(sub)
     await session.commit()
     await session.refresh(sub)
+
+    # Teman Belajar IoT: kirim respon suara otomatis ke konsol ESP32 yang ter-pair
+    try:
+        speech_text = _build_coding_speech(ex, sandbox_result)
+        await _speak_to_paired_device(session, current_user.id, speech_text)
+    except Exception as exc:
+        logger.warning("Failed to trigger IoT voice feedback for coding_lab", error=str(exc))
 
     return SubmissionOut.model_validate(sub)
 

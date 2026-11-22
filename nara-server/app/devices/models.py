@@ -44,6 +44,7 @@ class DevicePairing(Base):
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
     pairing_code: Mapped[str] = mapped_column(String(6), nullable=False)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
+    expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     paired_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     unpaired_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 

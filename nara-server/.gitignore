@@ -15,3 +15,7 @@ env/
 postgres_data/
 migrations/versions/*
 !migrations/versions/.gitkeep
+!migrations/versions/20260921_00_initial_schema.py
+!migrations/versions/20260921_01_add_pairing_expiry.py
+!migrations/versions/20260921_02_add_personal_access_tokens.py
+!migrations/versions/20260921_03_add_practice_question_ids.py

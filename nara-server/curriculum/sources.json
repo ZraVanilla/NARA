@@ -1,0 +1,66 @@
+[
+  {
+    "id": "kemendikdasmen-kurikulum",
+    "title": "Portal Kurikulum Nasional",
+    "url": "https://kurikulum.kemdikbud.go.id/",
+    "type": "official_curriculum",
+    "license": "Refer to publication terms",
+    "use_for": ["learning outcomes", "scope", "grade alignment"]
+  },
+  {
+    "id": "buku-kemdikbud",
+    "title": "SIBI / Buku Teks Pemerintah",
+    "url": "https://buku.kemdikbud.go.id/",
+    "type": "official_textbook",
+    "license": "Refer to book license",
+    "use_for": ["concepts", "examples", "learning activities"]
+  },
+  {
+    "id": "smk-spectrum",
+    "title": "Kurikulum dan Spektrum Keahlian SMK",
+    "url": "https://kurikulum.kemdikbud.go.id/",
+    "type": "official_vocational_curriculum",
+    "license": "Refer to current official regulation",
+    "use_for": ["official concentration names", "vocational context", "grade alignment"]
+  },
+  {
+    "id": "python-docs",
+    "title": "Python Documentation",
+    "url": "https://docs.python.org/3/",
+    "type": "official_documentation",
+    "license": "PSF License",
+    "use_for": ["syntax", "standard library", "programming examples"]
+  },
+  {
+    "id": "scratch",
+    "title": "Scratch Ideas and Tutorials",
+    "url": "https://scratch.mit.edu/ideas",
+    "type": "educational_resource",
+    "license": "Refer to Scratch terms",
+    "use_for": ["visual programming", "projects", "activities"]
+  },
+  {
+    "id": "google-mlcc",
+    "title": "Machine Learning Crash Course",
+    "url": "https://developers.google.com/machine-learning/crash-course",
+    "type": "educational_resource",
+    "license": "Refer to Google terms",
+    "use_for": ["datasets", "classification", "evaluation", "fairness"]
+  },
+  {
+    "id": "unesco-ai-ethics",
+    "title": "UNESCO Recommendation on the Ethics of Artificial Intelligence",
+    "url": "https://www.unesco.org/en/artificial-intelligence/recommendation-ethics",
+    "type": "international_guidance",
+    "license": "Refer to UNESCO terms",
+    "use_for": ["ethics", "privacy", "fairness", "human oversight"]
+  },
+  {
+    "id": "teachable-machine",
+    "title": "Google Teachable Machine",
+    "url": "https://teachablemachine.withgoogle.com/",
+    "type": "learning_tool",
+    "license": "Refer to Google terms",
+    "use_for": ["visual ML activities", "classification demos"]
+  }
+]

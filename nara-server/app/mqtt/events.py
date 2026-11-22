@@ -6,7 +6,8 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import AsyncSessionLocal
-from app.devices.models import Device, DeviceStatus, DeviceCommand, DevicePairing
+from app.devices.models import Device, DeviceStatus, DeviceMode, DeviceCommand, DevicePairing
+from app.devices.auth import is_device_authenticated
 from app.mqtt.client import mqtt_service
 from app.websocket.manager import ws_manager
 from app.core.logging import get_logger
@@ -25,6 +26,9 @@ async def _get_device_owner(device_id: str, session: AsyncSession) -> int | None
 
 
 async def handle_device_status(device_id: str, payload: dict):
+    if not is_device_authenticated(device_id, payload.get("device_token")):
+        logger.warning("Rejected unauthenticated device status", device_id=device_id)
+        return
     async with AsyncSessionLocal() as session:
         result = await session.execute(
             select(Device).where(Device.device_id == device_id)
@@ -55,7 +59,11 @@ async def handle_device_status(device_id: str, payload: dict):
         if "firmware" in payload:
             device.firmware_version = payload["firmware"]
         if "mode" in payload:
-            device.mode = payload["mode"]
+            try:
+                device.mode = DeviceMode(payload["mode"])
+            except (TypeError, ValueError):
+                logger.warning("Invalid device mode", device_id=device_id, mode=payload["mode"])
+                return
 
         session.add(device)
         await session.commit()
@@ -78,13 +86,21 @@ async def handle_device_status(device_id: str, payload: dict):
 
 
 async def handle_device_response(device_id: str, payload: dict):
+    if not is_device_authenticated(device_id, payload.get("device_token")):
+        logger.warning("Rejected unauthenticated device response", device_id=device_id)
+        return
     async with AsyncSessionLocal() as session:
         cmd_id = payload.get("command_id")
         if not cmd_id:
             return
 
         result = await session.execute(
-            select(DeviceCommand).where(DeviceCommand.id == cmd_id)
+            select(DeviceCommand)
+            .join(Device, Device.id == DeviceCommand.device_id)
+            .where(
+                DeviceCommand.id == cmd_id,
+                Device.device_id == device_id,
+            )
         )
         cmd = result.scalar_one_or_none()
 
@@ -111,6 +127,9 @@ async def handle_device_response(device_id: str, payload: dict):
 
 
 async def handle_device_sensor(device_id: str, payload: dict):
+    if not is_device_authenticated(device_id, payload.get("device_token")):
+        logger.warning("Rejected unauthenticated device sensor", device_id=device_id)
+        return
     async with AsyncSessionLocal() as session:
         owner_id = await _get_device_owner(device_id, session)
 

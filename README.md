@@ -43,7 +43,7 @@ NARA terdiri dari tiga komponen utama:
 │ FastAPI         │
 │ PostgreSQL      │
 │ Redis           │
-│ MQTT            │
+│ HiveMQ MQTT     │
 │ AI              │
 └────────┬────────┘
          │
@@ -53,10 +53,10 @@ NARA terdiri dari tiga komponen utama:
 │    NARA IoT     │
 │                 │
 │ ESP32-S3        │
-│ LCD             │
-│ Microphone      │
-│ Speaker         │
-│ 3 Buttons       │
+│    ILI9488 LCD  │
+│    OV2640 Camera│
+│    Audio I2S    │
+│    Gamepad I2C  │
 └─────────────────┘
 ```
 
@@ -71,8 +71,8 @@ Perangkat utama NARA menggunakan:
 * ESP32-S3 WROOM N16R8 CAM
 * INMP441 Omnidirectional MEMS Microphone
 * MAX98357 I2S Audio Amplifier
-* ILI9341 TFT LCD 2.4" 240×320
-* 3 Button Input
+* ILI9488 TFT LCD 4" 480×320
+* 16 tombol melalui MCP23017 dan dua joystick analog melalui ADS1115
 
 Perangkat NARA berfungsi sebagai antarmuka fisik untuk berinteraksi dengan sistem pembelajaran.
 
@@ -228,7 +228,7 @@ Python
 FastAPI
 PostgreSQL
 Redis
-Mosquitto MQTT
+HiveMQ MQTT
 Docker
 AI API
 ```

@@ -13,6 +13,22 @@ import time
 import sys
 
 
+def _limit_child_process() -> None:
+    """Apply coarse resource limits before running learner code on Unix."""
+    try:
+        import resource
+
+        resource.setrlimit(resource.RLIMIT_CPU, (6, 6))
+        resource.setrlimit(
+            resource.RLIMIT_AS,
+            (256 * 1024 * 1024, 256 * 1024 * 1024),
+        )
+        resource.setrlimit(resource.RLIMIT_FSIZE, (2 * 1024 * 1024, 2 * 1024 * 1024))
+        resource.setrlimit(resource.RLIMIT_NPROC, (32, 32))
+    except (ImportError, OSError, ValueError):
+        return
+
+
 async def run_python_sandbox(
     code: str,
     test_cases: list[dict],
@@ -40,6 +56,7 @@ async def run_python_sandbox(
         f.write(test_runner)
         tmp_path = f.name
 
+    total = len(test_cases)
     try:
         start = time.perf_counter()
         process = subprocess.run(
@@ -47,8 +64,10 @@ async def run_python_sandbox(
             capture_output=True,
             text=True,
             timeout=timeout_seconds,
-            env={**os.environ, "PYTHONIOENCODING": "utf-8"},
+            env={"PATH": os.environ.get("PATH", ""), "PYTHONIOENCODING": "utf-8"},
             cwd=tempfile.gettempdir(),
+            preexec_fn=_limit_child_process if os.name == "posix" else None,
+            start_new_session=True,
         )
         elapsed_ms = int((time.perf_counter() - start) * 1000)
 
@@ -59,7 +78,6 @@ async def run_python_sandbox(
         case_results = []
         result = "error"
         passed = 0
-        total = len(test_cases)
 
         output_lines = []
         if stdout.strip():
@@ -155,7 +173,7 @@ def _build_test_runner(code: str, test_cases: list[dict], expected_output: str =
             test_lines.append(f"bool({tc['assert_expr']})")
         elif expected:
             test_lines.append(
-                f"repr(result) == {json.dumps(repr(expected))}"
+                f"str(result).strip() == {json.dumps(str(expected).strip())}"
             )
         else:
             test_lines.append("True")
@@ -186,8 +204,8 @@ def _build_test_runner(code: str, test_cases: list[dict], expected_output: str =
         "\n"
         "# --- Run Tests ---\n"
         "try:\n"
-        "    result = None  # User code may set result or print it\n"
-        "    if 'result' not in dir():\n"
+        "    # Use an explicit user result when provided; otherwise compare stdout.\n"
+        "    if 'result' not in globals() or result is None:\n"
         "        result = _stdout_text.strip()\n"
         + "\n".join(f"    {line}" for line in test_lines)
         + "\n"

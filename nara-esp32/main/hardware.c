@@ -6,7 +6,7 @@
 #include "esp_check.h"
 #include "esp_err.h"
 #include "esp_lcd_panel_io.h"
-#include "esp_lcd_ili9341.h"
+#include "esp_lcd_ili9488.h"
 #include "esp_lcd_panel_ops.h"
 #include "esp_log.h"
 #include "driver/gpio.h"
@@ -17,22 +17,30 @@
 
 static const char *TAG = "nara_hw";
 static esp_lcd_panel_handle_t panel;
+static esp_lcd_panel_io_handle_t lcd_io;
 static i2s_chan_handle_t mic_rx;
 static i2s_chan_handle_t speaker_tx;
 static bool display_ready;
+static volatile bool lvgl_owns_display;
 static SemaphoreHandle_t lcd_lock;
+static bool lcd_bus_owned;
 
-static void lcd_enter(void) {
-    if (lcd_lock) xSemaphoreTake(lcd_lock, portMAX_DELAY);
-}
-static void lcd_leave(void) {
-    if (lcd_lock) xSemaphoreGive(lcd_lock);
+static bool display_init_failed(const char *step, esp_err_t err) {
+    ESP_LOGE(TAG, "%s gagal: %s", step, esp_err_to_name(err));
+    display_ready = false;
+    if (panel) { esp_lcd_panel_del(panel); panel = NULL; }
+    if (lcd_io) { esp_lcd_panel_io_del(lcd_io); lcd_io = NULL; }
+    if (lcd_bus_owned) { spi_bus_free(SPI3_HOST); lcd_bus_owned = false; }
+    return false;
 }
 
-// Landscape 320x240 (panel native 240x320, diputar 90 derajat via swap_xy).
-#define LCD_WIDTH  320
-#define LCD_HEIGHT 240
+static void lcd_enter(void) { if (lcd_lock) xSemaphoreTake(lcd_lock, portMAX_DELAY); }
+static void lcd_leave(void) { if (lcd_lock) xSemaphoreGive(lcd_lock); }
+
+#define LCD_WIDTH  480
+#define LCD_HEIGHT 320
 #define LCD_MAX_SCALE 4
+#define LCD_LVGL_BUFFER_LINES 20
 
 #define COLOR_BLACK  color565(17, 17, 17)
 #define COLOR_WHITE  color565(255, 255, 255)
@@ -44,6 +52,7 @@ static uint16_t color565(uint8_t r, uint8_t g, uint8_t b) {
     return ((r & 0xf8) << 8) | ((g & 0xfc) << 3) | (b >> 3);
 }
 
+// --- Legacy Display Functions (kept for compatibility) ---
 static void display_fill(uint16_t color) {
     static uint16_t line[LCD_WIDTH];
     for (int x = 0; x < LCD_WIDTH; x++) line[x] = color;
@@ -83,32 +92,19 @@ static void fill_circle(int cx, int cy, int radius, uint16_t color) {
 static const uint8_t *glyph(char c) {
     static const uint8_t blank[5] = {0, 0, 0, 0, 0};
     static const uint8_t letters[][5] = {
-        [0] = {0x7e, 0x09, 0x09, 0x7e, 0x00}, // A
-        [1] = {0x7f, 0x49, 0x49, 0x36, 0x00}, // B
-        [2] = {0x3e, 0x41, 0x41, 0x22, 0x00}, // C
-        [3] = {0x7f, 0x41, 0x41, 0x3e, 0x00}, // D
-        [4] = {0x7f, 0x49, 0x49, 0x41, 0x00}, // E
-        [5] = {0x7f, 0x09, 0x09, 0x01, 0x00}, // F
-        [6] = {0x3e, 0x41, 0x49, 0x7a, 0x00}, // G
-        [7] = {0x7f, 0x08, 0x08, 0x7f, 0x00}, // H
-        [8] = {0x41, 0x7f, 0x41, 0x00, 0x00}, // I
-        [9] = {0x20, 0x40, 0x41, 0x3f, 0x00}, // J
-        [10] = {0x7f, 0x08, 0x14, 0x63, 0x00}, // K
-        [11] = {0x7f, 0x40, 0x40, 0x40, 0x00}, // L
-        [12] = {0x7f, 0x06, 0x06, 0x7f, 0x00}, // M
-        [13] = {0x7f, 0x06, 0x18, 0x7f, 0x00}, // N
-        [14] = {0x3e, 0x41, 0x41, 0x3e, 0x00}, // O
-        [15] = {0x7f, 0x09, 0x09, 0x06, 0x00}, // P
-        [16] = {0x3e, 0x41, 0x61, 0x7e, 0x00}, // Q
-        [17] = {0x7f, 0x09, 0x19, 0x66, 0x00}, // R
-        [18] = {0x46, 0x49, 0x49, 0x31, 0x00}, // S
-        [19] = {0x01, 0x7f, 0x01, 0x00, 0x00}, // T
-        [20] = {0x3f, 0x40, 0x40, 0x3f, 0x00}, // U
-        [21] = {0x1f, 0x60, 0x60, 0x1f, 0x00}, // V
-        [22] = {0x7f, 0x30, 0x30, 0x7f, 0x00}, // W
-        [23] = {0x63, 0x1c, 0x1c, 0x63, 0x00}, // X
-        [24] = {0x07, 0x78, 0x07, 0x00, 0x00}, // Y
-        [25] = {0x61, 0x59, 0x49, 0x47, 0x00}, // Z
+        [0] = {0x7e, 0x09, 0x09, 0x7e, 0x00}, [1] = {0x7f, 0x49, 0x49, 0x36, 0x00},
+        [2] = {0x3e, 0x41, 0x41, 0x22, 0x00}, [3] = {0x7f, 0x41, 0x41, 0x3e, 0x00},
+        [4] = {0x7f, 0x49, 0x49, 0x41, 0x00}, [5] = {0x7f, 0x09, 0x09, 0x01, 0x00},
+        [6] = {0x3e, 0x41, 0x49, 0x7a, 0x00}, [7] = {0x7f, 0x08, 0x08, 0x7f, 0x00},
+        [8] = {0x41, 0x7f, 0x41, 0x00, 0x00}, [9] = {0x20, 0x40, 0x41, 0x3f, 0x00},
+        [10] = {0x7f, 0x08, 0x14, 0x63, 0x00}, [11] = {0x7f, 0x40, 0x40, 0x40, 0x00},
+        [12] = {0x7f, 0x06, 0x06, 0x7f, 0x00}, [13] = {0x7f, 0x06, 0x18, 0x7f, 0x00},
+        [14] = {0x3e, 0x41, 0x41, 0x3e, 0x00}, [15] = {0x7f, 0x09, 0x09, 0x06, 0x00},
+        [16] = {0x3e, 0x41, 0x61, 0x7e, 0x00}, [17] = {0x7f, 0x09, 0x19, 0x66, 0x00},
+        [18] = {0x46, 0x49, 0x49, 0x31, 0x00}, [19] = {0x01, 0x7f, 0x01, 0x00, 0x00},
+        [20] = {0x3f, 0x40, 0x40, 0x3f, 0x00}, [21] = {0x1f, 0x60, 0x60, 0x1f, 0x00},
+        [22] = {0x7f, 0x30, 0x30, 0x7f, 0x00}, [23] = {0x63, 0x1c, 0x1c, 0x63, 0x00},
+        [24] = {0x07, 0x78, 0x07, 0x00, 0x00}, [25] = {0x61, 0x59, 0x49, 0x47, 0x00},
     };
     static const uint8_t digits[][5] = {
         {0x3e, 0x45, 0x49, 0x3e, 0x00}, {0x42, 0x7f, 0x40, 0x00, 0x00},
@@ -162,41 +158,39 @@ static void draw_text_center(int y, const char *text, int scale, uint16_t fg, ui
 }
 
 void nara_display_status(const char *line1, const char *line2, const char *line3) {
-    if (!display_ready) return;
+    if (!display_ready || lvgl_owns_display) return;
     lcd_enter();
     display_fill(COLOR_WHITE);
-    // Header biru + logo dot pink (ala website NARA).
     fill_rect(0, 0, LCD_WIDTH, 32, COLOR_BLUE);
-    fill_rect(0, 32, LCD_WIDTH, 34, COLOR_BLACK);  // border bawah 2px
+    fill_rect(0, 32, LCD_WIDTH, 34, COLOR_BLACK);
     fill_circle(22, 16, 9, COLOR_PINK);
     fill_circle(22, 16, 5, COLOR_BLUE);
     draw_text(40, 9, "NARA", 2, COLOR_WHITE, COLOR_BLUE);
     draw_text(LCD_WIDTH - 8 - 7 * 1 * 6, 12, "v" NARA_FIRMWARE_VERSION, 1, COLOR_WHITE, COLOR_BLUE);
-    // Judul utama (hitam, bold).
     draw_text_center(56, line1, 3, COLOR_BLACK, COLOR_WHITE);
-    // Kartu status putih + border hitam 2px + shadow keras 4px (flat style).
     int cx0 = 28, cy0 = 100, cx1 = LCD_WIDTH - 28, cy1 = 160;
-    fill_rect(cx0 + 5, cy0 + 5, cx1 + 5, cy1 + 5, COLOR_BLACK);  // shadow
+    fill_rect(cx0 + 5, cy0 + 5, cx1 + 5, cy1 + 5, COLOR_BLACK);
     fill_rect(cx0, cy0, cx1, cy1, COLOR_WHITE);
     draw_rect(cx0, cy0, cx1, cy1, COLOR_BLACK);
-    fill_rect(cx0 + 4, cy0 + 4, cx1 - 4, cy0 + 4 + 6, COLOR_PINK);  // aksen atas kartu
+    fill_rect(cx0 + 4, cy0 + 4, cx1 - 4, cy0 + 4 + 6, COLOR_PINK);
     draw_text_center(cy0 + 22, line2, 3, COLOR_BLACK, COLOR_WHITE);
-    // Info kecil di bawah.
     draw_text_center(210, line3, 2, COLOR_MUTED, COLOR_WHITE);
     lcd_leave();
 }
 
 void *nara_display_panel(void) { return panel; }
+void *nara_display_io(void) { return lcd_io; }
 int nara_display_width(void) { return LCD_WIDTH; }
 int nara_display_height(void) { return LCD_HEIGHT; }
+void nara_display_set_lvgl_owner(bool owned) { lvgl_owns_display = owned; }
 void nara_display_fill(uint16_t color) {
-    if (!display_ready) return;
+    if (!display_ready || lvgl_owns_display) return;
     lcd_enter();
     display_fill(color);
     lcd_leave();
 }
 void nara_display_blit_rgb565(int x0, int y0, int x1, int y1, const uint16_t *data) {
-    if (!display_ready) return;
+    if (!display_ready || lvgl_owns_display) return;
     if (x1 > LCD_WIDTH) x1 = LCD_WIDTH;
     if (y1 > LCD_HEIGHT) y1 = LCD_HEIGHT;
     lcd_enter();
@@ -206,56 +200,57 @@ void nara_display_blit_rgb565(int x0, int y0, int x1, int y1, const uint16_t *da
     lcd_leave();
 }
 void nara_display_draw_text_center(int y, const char *text, int scale, uint16_t fg, uint16_t bg) {
-    if (!display_ready) return;
+    if (!display_ready || lvgl_owns_display) return;
     lcd_enter();
     draw_text_center(y, text, scale, fg, bg);
     lcd_leave();
 }
 
 void nara_display_draw_text(int x, int y, const char *text, int scale, uint16_t fg, uint16_t bg) {
-    if (!display_ready) return;
+    if (!display_ready || lvgl_owns_display) return;
     lcd_enter();
     draw_text(x, y, text, scale, fg, bg);
     lcd_leave();
 }
 
 bool nara_hardware_init(void) {
+    // The gamepad driver owns the shared I2C bus. Initialize display/audio here.
     lcd_lock = xSemaphoreCreateMutex();
     spi_bus_config_t spi = {
         .sclk_io_num = NARA_LCD_SCLK, .mosi_io_num = NARA_LCD_MOSI,
         .miso_io_num = -1, .quadwp_io_num = -1, .quadhd_io_num = -1,
-        .max_transfer_sz = LCD_WIDTH * 2,
+        .max_transfer_sz = LCD_WIDTH * LCD_LVGL_BUFFER_LINES * 3,
     };
-    // bread-compact-wifi-s3cam uses SPI3 for its display bus.
     esp_err_t err = spi_bus_initialize(SPI3_HOST, &spi, SPI_DMA_CH_AUTO);
-    if (err != ESP_OK && err != ESP_ERR_INVALID_STATE) return false;
-    esp_lcd_panel_io_handle_t io;
+    if (err != ESP_OK && err != ESP_ERR_INVALID_STATE) return display_init_failed("spi_bus_initialize", err);
+    lcd_bus_owned = err == ESP_OK;
     esp_lcd_panel_io_spi_config_t io_cfg = {
         .dc_gpio_num = NARA_LCD_DC, .cs_gpio_num = NARA_LCD_CS,
         .pclk_hz = 20 * 1000 * 1000, .lcd_cmd_bits = 8, .lcd_param_bits = 8,
         .spi_mode = 0, .trans_queue_depth = 4,
     };
-    if (esp_lcd_new_panel_io_spi((esp_lcd_spi_bus_handle_t)SPI3_HOST, &io_cfg, &io) != ESP_OK) return false;
+    err = esp_lcd_new_panel_io_spi((esp_lcd_spi_bus_handle_t)SPI3_HOST, &io_cfg, &lcd_io);
+    if (err != ESP_OK) return display_init_failed("esp_lcd_new_panel_io_spi", err);
     esp_lcd_panel_dev_config_t panel_cfg = {
-        .reset_gpio_num = NARA_LCD_RST, .bits_per_pixel = 16,
+        .reset_gpio_num = NARA_LCD_RST, .bits_per_pixel = 18,
         .rgb_ele_order = LCD_RGB_ELEMENT_ORDER_RGB,
     };
-    if (esp_lcd_new_panel_ili9341(io, &panel_cfg, &panel) != ESP_OK) return false;
-    esp_lcd_panel_reset(panel); esp_lcd_panel_init(panel);
-    // Landscape: native 240x320 -> 320x240. Kombinasi swap_xy+mirror menentukan
-    // orientasi. Jika teks masih terbalik/mirror, coba kombinasi lain:
-    //   swap_xy(true)  + mirror(false, true)  <- sedang dipakai
-    //   swap_xy(true)  + mirror(true,  false)
-    //   swap_xy(true)  + mirror(false, false)
-    //   swap_xy(false) + mirror(true,  true)
+    err = esp_lcd_new_panel_ili9488(lcd_io, &panel_cfg, LCD_WIDTH * LCD_LVGL_BUFFER_LINES, &panel);
+    if (err != ESP_OK) return display_init_failed("esp_lcd_new_panel_ili9488", err);
+    esp_lcd_panel_reset(panel);
+    esp_lcd_panel_init(panel);
     esp_lcd_panel_swap_xy(panel, true);
-    esp_lcd_panel_mirror(panel, false, false);
+    esp_lcd_panel_mirror(panel, true, false);
     esp_lcd_panel_disp_on_off(panel, true);
+#if NARA_LCD_BACKLIGHT >= 0
     gpio_set_direction(NARA_LCD_BACKLIGHT, GPIO_MODE_OUTPUT);
     gpio_set_level(NARA_LCD_BACKLIGHT, 1);
+#endif
     display_ready = true;
-    nara_display_status("NARA", "BOOT", "READY");
+    // Kosongkan layar ke gelap pekat agar langsung masuk ke animasi splash LVGL tanpa layar legacy "NARA BOOT".
+    display_fill(0x0000);
 
+    // 3. Init Audio
     i2s_chan_config_t rx_cfg = I2S_CHANNEL_DEFAULT_CONFIG(I2S_NUM_0, I2S_ROLE_MASTER);
     rx_cfg.dma_desc_num = 6; rx_cfg.dma_frame_num = 256;
     if (i2s_new_channel(&rx_cfg, NULL, &mic_rx) != ESP_OK) return false;
@@ -274,14 +269,14 @@ bool nara_hardware_init(void) {
         .gpio_cfg = {.mclk = I2S_GPIO_UNUSED, .bclk = NARA_I2S_SPK_BCLK, .ws = NARA_I2S_SPK_LRCLK, .dout = NARA_I2S_SPK_DOUT, .din = I2S_GPIO_UNUSED},
     };
     if (i2s_channel_init_std_mode(speaker_tx, &speaker_cfg) != ESP_OK || i2s_channel_enable(speaker_tx) != ESP_OK) return false;
-    ESP_LOGI(TAG, "LCD, INMP441, and MAX98357 initialized");
+
+    ESP_LOGI(TAG, "Hardware (LCD, I2C, Audio) initialized");
     return true;
 }
 
 bool nara_audio_read(int32_t *samples, size_t count, size_t *read) {
     if (!mic_rx) return false;
     size_t bytes = 0;
-    // INMP441 uses 24-bit samples in 32-bit I2S slots.
     esp_err_t err = i2s_channel_read(mic_rx, samples, count * sizeof(int32_t), &bytes, 1000);
     if (read) *read = bytes / sizeof(int32_t);
     return err == ESP_OK;

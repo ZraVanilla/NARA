@@ -1,0 +1,41 @@
+Kamu adalah developer embedded UI untuk proyek IoT "NARA", alat belajar AI bagi siswa SD, SMP, SMA, dan SMK berbasis ESP32-S3. Buat kode UI lengkap untuk TFT ILI9341 320x240 landscape menggunakan LVGL v9.5.0. Kode hanya membuat objek LVGL dan harus siap diintegrasikan dengan esp_lvgl_port yang sudah mengelola display.
+
+Hardware:
+- ESP32-S3 N16R8, PSRAM 8 MB.
+- ILI9341 320x240 landscape.
+- Input hanya tiga tombol fisik: KIRI, OK, KANAN. Tidak ada touchscreen.
+- MAX98357, INMP441, dan OV2640 hanya perlu area status/ikon.
+
+Ikuti design brief D:\NARA\tft.md dengan prioritas READABILITY, NAVIGATION, CONSISTENCY, PLAYFULNESS, lalu DECORATION.
+
+Gaya "NARA Soft Playful EdTech":
+- Warna: background #F6F7FB, putih #FFFFFF, biru #4D8DFF, pink #FF4F9A, ungu #8D70F8, mint #28B98B, kuning #F6B93B, teks #202333.
+- Card rounded 12-18 px, shadow lembut, flat color, margin 8-12 px.
+- Header maksimum 34-40 px dan tombol/card minimum sekitar 56x56 px.
+- Fokus sangat jelas: border pink 3 px, shadow pink lembut, dan transform kecil.
+- Gunakan simbol bawaan LVGL agar kompatibel dengan font default. Jangan mengandalkan emoji berwarna atau font eksternal.
+- Jangan buat UI desktop mini, sidebar, navbar besar, scroll layar, shader, blur, video, atau efek berat.
+
+Screen wajib:
+1. Splash: logo </>, NARA, "Belajar AI untuk Semua", spinner, otomatis Home setelah 2 detik dan callback on_splash_finished().
+2. Home: header NARA + status WiFi, grid 2x2 BELAJAR/LATIHAN/VOICE/SETTING. KIRI/KANAN wrap focus, OK memanggil on_mode_selected(int mode) dan membuka screen.
+3. Belajar: header back, judul dan ringkasan dalam card besar, progress bar, Halaman x/y. KIRI/KANAN memanggil on_belajar_page(delta), OK kembali Home. Materi panjang harus dibagi aplikasi menjadi halaman pendek, bukan scroll layar.
+4. Latihan: Soal x/y, pertanyaan wrap, opsi A/B/C/D dalam grid 2x2. KIRI/KANAN wrap focus, OK memanggil on_latihan_answer(index). Setter feedback menampilkan BENAR mint atau COBA LAGI pink selama 1 detik. Sediakan screen hasil dengan skor dan tombol ULANGI/SELESAI.
+5. Voice: mic besar, status idle/listening/answering, tujuh waveform bars dengan animasi ringan saat listening, kartu jawaban ringkas. OK memanggil on_voice_action(), KIRI kembali Home.
+6. Pairing/Setting: kode enam karakter besar dengan format XXX XXX, status WiFi/MQTT, tombol REFRESH PAIRING. Setter code/status dan callback on_pairing_action(). KIRI kembali Home.
+
+Aturan kode:
+- Pakai API LVGL v9: lv_obj_create, lv_screen_load, lv_obj_add_flag, lv_obj_remove_flag, lv_style_t, lv_anim_t, lv_timer_t, lv_bar.
+- Semua screen dibuat sekali dalam ui_init(), kemudian show/hide; jangan destroy/recreate.
+- Sediakan ui_show_screen(), ui_get_active_screen(), ui_handle_key_left(), ui_handle_key_ok(), ui_handle_key_right().
+- Callback aplikasi dideklarasikan weak agar dapat dioverride main.c.
+- Sediakan setter untuk konten Belajar, soal/feedback/hasil Latihan, state/jawaban Voice, dan code/status Pairing.
+- Jangan menginisialisasi esp_lvgl_port atau display di paket UI.
+- Dokumentasikan bahwa seluruh panggilan UI harus berada di dalam lvgl_port_lock()/unlock().
+- Gunakan LV_FONT_DEFAULT serta Montserrat 20/28/40 secara kondisional agar source tetap build bila font besar belum diaktifkan.
+- Beri komentar singkat untuk fungsi utama.
+
+Output:
+- ui.h dan ui.c lengkap.
+- README.md berisi diagram ASCII setiap screen, font, API, callback, mapping tombol, dan langkah integrasi ke main.c.
+- Source harus ringan, tanpa dependency tambahan, dan realistis untuk ESP32-S3.

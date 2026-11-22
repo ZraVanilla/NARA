@@ -12,12 +12,12 @@ from app.core.config import settings
 from app.auth.dependencies import get_current_user_dependency
 from app.auth.models import User
 from app.ai.models import AIConversation, AIMessage
-from app.ai.provider import chat, transcribe_audio as provider_transcribe, generate_speech as provider_tts
+from app.ai.provider import chat, transcribe_audio as provider_transcribe, generate_speech as provider_tts, vision_chat, get_available_voices
 from app.ai.youtube import search_youtube as provider_search_youtube
 from app.ai.schemas import (
     TutorMessage, TutorConversationStart, TutorResponse,
     ConversationListItem, ConversationListResponse, ConversationDetail,
-    STTResponse, TTSRequest,
+    STTResponse, TTSRequest, VisionRequest, VisionResponse,
 )
 
 router = APIRouter(prefix="/api/v1/ai", tags=["ai"])
@@ -264,8 +264,46 @@ async def text_to_speech(
     except Exception as e:
         raise HTTPException(status_code=502, detail=f"TTS service error: {str(e)}")
 
+    media_type = "audio/wav" if audio_bytes.startswith(b"RIFF") else "audio/mpeg"
+    filename = "speech.wav" if media_type == "audio/wav" else "speech.mp3"
+
     return Response(
         content=audio_bytes,
-        media_type="audio/mpeg",
-        headers={"Content-Disposition": "inline; filename=speech.mp3"},
+        media_type=media_type,
+        headers={"Content-Disposition": f"inline; filename={filename}"},
     )
+
+
+@router.get("/voices")
+async def list_available_voices():
+    """List available TTS voice options across ElevenLabs, Gemini, and Edge."""
+    return {"voices": get_available_voices()}
+
+
+
+# ——— Vision (Multimodal Image Analysis) ———
+
+
+@router.post("/vision", response_model=VisionResponse)
+async def analyze_image(
+    data: VisionRequest,
+    current_user: User = Depends(get_current_user_dependency),
+):
+    if not settings.AI_API_KEY:
+        raise HTTPException(status_code=501, detail="AI provider not configured (AI_API_KEY missing)")
+
+    clean_b64 = data.image
+    if "," in clean_b64:
+        clean_b64 = clean_b64.split(",", 1)[1]
+
+    try:
+        reply = await vision_chat(
+            prompt=data.prompt or "Jelaskan gambar ini untuk saya.",
+            image_base64=clean_b64,
+            education_level=data.education_level or "SD",
+            subject=data.subject or "informatika",
+        )
+        return VisionResponse(reply=reply)
+    except Exception as e:
+        raise HTTPException(status_code=502, detail=f"Vision service error: {str(e)}")
+

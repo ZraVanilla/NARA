@@ -1,3 +1,4 @@
+from datetime import datetime, timedelta, timezone
 from fastapi import APIRouter, Depends, HTTPException, status
 from google.auth.transport import requests as google_requests
 from google.oauth2 import id_token
@@ -6,7 +7,9 @@ from sqlalchemy import select
 
 from app.core.database import get_session
 from app.core.security import hash_password, verify_password, create_access_token
-from app.auth.models import User
+from app.auth.models import User, PersonalAccessToken
+from app.auth.token_schemas import TokenCreateRequest, TokenCreateResponse, TokenItem
+from app.auth.tokens import create_personal_token
 from app.auth.schemas import UserRegister, UserLogin, UserResponse
 from app.auth.schemas_ext import (
     RefreshRequest, TokenPairResponse,
@@ -15,7 +18,12 @@ from app.auth.schemas_ext import (
     GoogleLoginRequest,
 )
 from app.core.config import settings
-from app.auth.sessions import create_session, refresh_token_pair, revoke_session
+from app.auth.sessions import (
+    create_session,
+    refresh_token_pair,
+    revoke_refresh_session,
+    revoke_session,
+)
 from app.auth.dependencies import get_current_user_dependency
 
 router = APIRouter(prefix="/api/v1/auth", tags=["auth"])
@@ -121,8 +129,8 @@ async def refresh(data: RefreshRequest):
 
 
 @router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
-async def logout(current_user: User = Depends(get_current_user_dependency)):
-    await revoke_session(current_user.id)
+async def logout(data: RefreshRequest):
+    await revoke_refresh_session(data.refresh_token)
 
 
 @router.get("/me", response_model=UserResponse)
@@ -149,6 +157,64 @@ async def update_profile(
     await session.flush()
     await session.refresh(current_user)
     return UserResponse.model_validate(current_user)
+
+
+@router.get("/tokens", response_model=list[TokenItem])
+async def list_tokens(
+    current_user: User = Depends(get_current_user_dependency),
+    session: AsyncSession = Depends(get_session),
+):
+    result = await session.execute(
+        select(PersonalAccessToken)
+        .where(PersonalAccessToken.user_id == current_user.id, PersonalAccessToken.revoked_at.is_(None))
+        .order_by(PersonalAccessToken.created_at.desc())
+    )
+    return result.scalars().all()
+
+
+@router.post("/tokens", response_model=TokenCreateResponse, status_code=status.HTTP_201_CREATED)
+async def create_token(
+    data: TokenCreateRequest,
+    current_user: User = Depends(get_current_user_dependency),
+    session: AsyncSession = Depends(get_session),
+):
+    raw_token, token_hash = create_personal_token()
+    expires_at = (
+        datetime.now(timezone.utc) + timedelta(days=data.expires_in_days)
+        if data.expires_in_days is not None else None
+    )
+    token = PersonalAccessToken(
+        user_id=current_user.id,
+        name=data.name,
+        token_hash=token_hash,
+        expires_at=expires_at,
+    )
+    session.add(token)
+    await session.flush()
+    await session.refresh(token)
+    response = TokenItem.model_validate(token).model_dump()
+    response["token"] = raw_token
+    return TokenCreateResponse.model_validate(response)
+
+
+@router.delete("/tokens/{token_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def revoke_token(
+    token_id: int,
+    current_user: User = Depends(get_current_user_dependency),
+    session: AsyncSession = Depends(get_session),
+):
+    result = await session.execute(
+        select(PersonalAccessToken).where(
+            PersonalAccessToken.id == token_id,
+            PersonalAccessToken.user_id == current_user.id,
+            PersonalAccessToken.revoked_at.is_(None),
+        )
+    )
+    token = result.scalar_one_or_none()
+    if token is None:
+        raise HTTPException(status_code=404, detail="Token not found")
+    token.revoked_at = datetime.now(timezone.utc)
+    session.add(token)
 
 
 @router.post("/change-password", status_code=status.HTTP_200_OK)
@@ -187,11 +253,16 @@ async def request_password_reset(
 
         reset_token = uuid.uuid4().hex
         redis = await get_redis()
+        reset_user_key = f"nara:reset-user:{user.id}"
+        previous_token = await redis.get(reset_user_key)
+        if previous_token:
+            await redis.delete(f"nara:reset:{previous_token}")
         await redis.setex(
             f"nara:reset:{reset_token}",
             900,  # 15 minutes
             str(user.id),
         )
+        await redis.setex(reset_user_key, 900, reset_token)
         # TODO: Send email with reset link containing token
 
     return {"message": "If the email exists, a reset link has been sent."}
@@ -205,12 +276,16 @@ async def confirm_password_reset(
     from app.core.redis import get_redis
 
     redis = await get_redis()
-    user_id_str = await redis.get(f"nara:reset:{data.token}")
+    user_id_str = await redis.getdel(f"nara:reset:{data.token}")
 
     if not user_id_str:
         raise HTTPException(status_code=400, detail="Invalid or expired reset token")
 
     user_id = int(user_id_str)
+    reset_user_key = f"nara:reset-user:{user_id}"
+    if await redis.get(reset_user_key) != data.token:
+        raise HTTPException(status_code=400, detail="Invalid or expired reset token")
+
     result = await session.execute(select(User).where(User.id == user_id))
     user = result.scalar_one_or_none()
 
@@ -221,7 +296,7 @@ async def confirm_password_reset(
     session.add(user)
     await session.flush()
 
-    await redis.delete(f"nara:reset:{data.token}")
+    await redis.delete(reset_user_key)
     await revoke_session(user.id)
 
     return {"message": "Password reset successfully. Please log in with your new password."}

@@ -6,8 +6,12 @@ from app.core.config import settings
 from app.core.database import Base
 
 # Import all models so Alembic can detect them
-from app.auth.models import User  # noqa: F401
+from app.auth.models import User, PersonalAccessToken  # noqa: F401
 from app.education.models import Material, UserProgress  # noqa: F401
+from app.practice.models import Question, PracticeSession, PracticeAnswer  # noqa: F401
+from app.devices.models import Device, DevicePairing, DeviceCommand  # noqa: F401
+from app.ai.models import AIConversation, AIMessage  # noqa: F401
+from app.coding_lab.models import CodingLabExercise, CodingLabSubmission  # noqa: F401
 
 config = context.config
 config.set_main_option("sqlalchemy.url", settings.DATABASE_URL_SYNC)

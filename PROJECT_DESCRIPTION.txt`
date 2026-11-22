@@ -1,0 +1,103 @@
+================================================================================
+NARA PROJECT: WEBSITE PAGES, FEATURES, AND INTEGRATION MAP
+================================================================================
+
+I. PEMETAAN HALAMAN WEBSITE (SITEMAP & UI FLOW)
+-----------------------------------------------
+Website NARA adalah Single Page Application (SPA) yang mengelola tampilan melalui 
+manipulasi DOM (menampilkan/menyembunyikan section).
+
+1. Halaman Autentikasi (Auth Screen)
+   - Fungsi: Gerbang utama bagi user sebelum masuk ke sistem.
+   - Fitur Utama:
+     * Form Registrasi: Input nama, email, password, dan pemilihan Level Pendidikan 
+       (SD, SMP, SMA, SMK). Level ini krusial karena akan menentukan filter 
+       soal latihan dan video YouTube di backend.
+     * Form Login: Akses menggunakan email dan password.
+     * Google One-Tap / Sign-In: Tombol integrasi Google GSI untuk login instan.
+   - Logika Navigasi: Jika token ditemukan di LocalStorage, halaman ini dilewati 
+     dan langsung menuju Dashboard.
+
+2. Halaman Dashboard (Main Hub)
+   - Fungsi: Pusat informasi user dan kontrol perangkat.
+   - Fitur Utama:
+     * Profil User: Menampilkan nama, email, dan level pendidikan.
+     * Device Status Card: 
+       * Menampilkan ID Device (misal: NARA-000001).
+       * Indikator Koneksi: Warna Hijau (Online) atau Merah (Offline).
+       * Status Mode: Menampilkan mode aktif (misal: "VOICE_WITH_AI").
+     * Quick-Access Menu: Tombol navigasi cepat menuju halaman Belajar dan Latihan.
+   - Logika Navigasi: Menjadi halaman default setelah proses login berhasil.
+
+3. Halaman Belajar (Learning View)
+   - Fungsi: Penyajian materi edukasi secara terstruktur.
+   - Fitur Utama:
+     * Material List: Daftar kategori materi yang diambil dari endpoint `/api/v1/materials`.
+     * Material Modal: Saat materi diklik, muncul pop-up (modal) yang menampilkan 
+       konten teks lengkap. 
+     * Content Formatting: Menggunakan CSS `pre-wrap` untuk memastikan baris baru 
+       dan spasi dari server tetap terjaga, sehingga teks tidak berantakan.
+
+4. Halaman Latihan (Practice View)
+   - Fungsi: Evaluasi pemahaman user melalui soal-soal interaktif.
+   - Fitur Utama:
+     * Quiz Engine: Merender soal secara dinamis berdasarkan tipe:
+       * Multiple Choice: Pilihan A, B, C, D.
+       * True/False: Tombol Benar/Salah.
+       * Short Answer: Input teks singkat.
+     * Submission System: Mengirim jawaban ke server via `api.submitAnswer()`.
+     * Result Analytics: Menampilkan skor akhir dalam persentase (%).
+     * Pembahasan Interaktif: Menampilkan jawaban yang salah dengan coretan merah, 
+       memberikan jawaban benar, dan menampilkan embed video YouTube sebagai 
+       sarana belajar mandiri.
+
+--------------------------------------------------------------------------------
+II. FITUR UNGGULAN & LOGIKA FUNGSIONAL
+--------------------------------------
+
+1. Fitur Device Mode Switcher
+   - Kemampuan: User dapat mengubah "mood" atau fungsi device langsung dari web.
+   - Alur: Klik tombol Mode -> Request ke `/api/v1/devices/set-mode` -> 
+     Server publish MQTT -> Device ganti GIF.
+
+2. Fitur Adaptive Learning
+   - Kemampuan: Konten yang tampil menyesuaikan profil user.
+   - Alur: User (Level: SMA) -> Request Latihan -> Server filter soal `education_level LIKE 'SMA%'` -> 
+     User menerima soal kelas 10-12.
+
+3. Fitur Real-time Connectivity Check
+   - Kemampuan: Mengetahui apakah device IoT sedang aktif.
+   - Alur: Website melakukan polling/request ke server -> Server cek 
+     timestamp heartbeat terakhir dari device di database -> Web menampilkan 
+     status "Online" jika heartbeat < 60 detik.
+
+--------------------------------------------------------------------------------
+III. INTEGRASI: BAGAIMANA SEMUANYA "NYAMBUNG"
+--------------------------------------------
+
+Berikut adalah peta koneksi antara Website, Server, dan IoT:
+
+A. Jalur Kontrol (Web -> Server -> IoT)
+   [Website] --(HTTPS/REST)--> [Server] --(MQTT Publish)--> [IoT Device]
+   Contoh: User klik "Mode Belajar" di Web -> Server kirim command "LEARNING" -> 
+   Device ganti wajah jadi 'suynghi.gif'.
+
+B. Jalur Monitoring (IoT -> Server -> Web)
+   [IoT Device] --(MQTT Publish)--> [Server] --(HTTPS/REST)--> [Website]
+   Contoh: Device kirim status "ONLINE" -> Server simpan di DB -> Web 
+   menampilkan indikator hijau di Dashboard.
+
+C. Jalur Edukasi (Web -> Server -> AI/YouTube)
+   [Website] --(HTTPS/REST)--> [Server] --(API Call)--> [Groq AI / YouTube]
+   Contoh: User bertanya di chat -> Server tanya Groq AI -> Groq jawab -> 
+   Server kirim jawaban ke Web.
+
+D. Jalur Autentikasi (Web -> Google -> Server)
+   [Website] --(OAuth flow)--> [Google API] --(ID Token)--> [Server]
+   Contoh: User login Google -> Google kirim token ke Web -> Web kirim token ke 
+   Server -> Server validasi & buat session JWT.
+
+================================================================================
+DOKUMENTASI INI MENJELASKAN DETAIL HALAMAN, FITUR, DAN INTERKONEKSI 
+SISTEM PADA PROJECT NARA.
+================================================================================

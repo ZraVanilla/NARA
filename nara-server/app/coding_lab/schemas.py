@@ -39,6 +39,9 @@ class ExerciseListItem(BaseModel):
     title: str
     language: str
     points: int
+    description: str = ""
+    starter_code: str = ""
+    test_cases: str = "[]"
 
     class Config:
         from_attributes = True

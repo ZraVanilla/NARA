@@ -178,6 +178,7 @@ async def start_practice_session(
         subject=data.subject,
         total_questions=len(questions),
         max_score=sum(q.points for q in questions),
+        question_ids=[q.id for q in questions],
     )
     session.add(practice)
     await session.flush()
@@ -220,6 +221,14 @@ async def submit_practice_answers(
         raise HTTPException(status_code=404, detail="Practice session not found")
     if practice.completed:
         raise HTTPException(status_code=400, detail="Session already completed")
+    if len(answers) != practice.total_questions:
+        raise HTTPException(status_code=400, detail="Jumlah jawaban tidak sesuai jumlah soal")
+    submitted_ids = [answer.question_id for answer in answers]
+    if len(set(submitted_ids)) != len(submitted_ids):
+        raise HTTPException(status_code=400, detail="Soal tidak boleh dijawab lebih dari sekali")
+    allowed_ids = set(practice.question_ids or [])
+    if allowed_ids and set(submitted_ids) != allowed_ids:
+        raise HTTPException(status_code=400, detail="Jawaban tidak sesuai dengan soal pada session")
 
     correct_count = 0
     total_score = 0
@@ -227,7 +236,7 @@ async def submit_practice_answers(
 
     for ans in answers:
         question = (await session.execute(
-            select(Question).where(Question.id == ans.question_id)
+            select(Question).where(Question.id == ans.question_id, Question.is_active == True)
         )).scalar_one_or_none()
 
         if not question:

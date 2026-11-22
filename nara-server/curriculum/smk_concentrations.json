@@ -1,0 +1,13 @@
+[
+  {"code":"PPLG","name":"Pengembangan Perangkat Lunak dan Gim","contexts":["Python","API","database","testing","game","chatbot"]},
+  {"code":"TJKT","name":"Teknik Jaringan Komputer dan Telekomunikasi","contexts":["network monitoring","log","scripting","anomaly detection","troubleshooting"]},
+  {"code":"DKV","name":"Desain Komunikasi Visual","contexts":["layout","storyboard","visual prompt","copyright","accessibility"]},
+  {"code":"MPLB","name":"Manajemen Perkantoran dan Layanan Bisnis","contexts":["document automation","archive","meeting summary","privacy","workflow"]},
+  {"code":"AKL","name":"Akuntansi dan Keuangan Lembaga","contexts":["spreadsheet","transaction anomaly","forecasting","audit","validation"]},
+  {"code":"PM","name":"Pemasaran","contexts":["customer segmentation","campaign","copywriting","market analysis","recommendation"]},
+  {"code":"Kuliner","name":"Kuliner","contexts":["inventory","menu recommendation","cost calculation","customer data","food safety"]},
+  {"code":"Busana","name":"Busana","contexts":["catalog","motif","size data","design assistance","copyright"]},
+  {"code":"TO","name":"Teknik Otomotif","contexts":["sensor","diagnostic log","predictive maintenance","error analysis"]},
+  {"code":"TE","name":"Teknik Elektronika","contexts":["sensor","measurement","classification","automation","safety"]},
+  {"code":"AT","name":"Agriteknologi","contexts":["weather data","crop classification","prediction","irrigation","field notes"]}
+]

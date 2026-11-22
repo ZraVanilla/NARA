@@ -16,10 +16,14 @@ void nara_display_status(const char *line1, const char *line2, const char *line3
 bool nara_audio_read(int32_t *samples, size_t sample_count, size_t *samples_read);
 bool nara_audio_write(const int16_t *samples, size_t sample_count, size_t *samples_written);
 
-/* Panel handle untuk rendering GIF wajah (diimplementasikan di hardware.c). */
+/* Panel handle untuk display ILI9488 (diimplementasikan di hardware.c). */
 void *nara_display_panel(void);
+/* Panel IO handle untuk dioper ke esp_lvgl_port (LVGL) tanpa menyalin bus SPI. */
+void *nara_display_io(void);
 int nara_display_width(void);
 int nara_display_height(void);
+/* Serahkan ownership panel ke LVGL; render legacy ditolak setelah ini. */
+void nara_display_set_lvgl_owner(bool owned);
 void nara_display_fill(uint16_t color);
 void nara_display_blit_rgb565(int x0, int y0, int x1, int y1, const uint16_t *data);
 void nara_display_draw_text_center(int y, const char *text, int scale, uint16_t fg, uint16_t bg);

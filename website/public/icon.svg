@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2d46ee" />
+      <stop offset="0.62" stop-color="#7436ff" />
+      <stop offset="1" stop-color="#c9a0f8" />
+    </linearGradient>
+    <mask id="shadow" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
+      <rect width="64" height="64" fill="#fff" />
+      <circle cx="41" cy="26.5" r="14" fill="#000" />
+    </mask>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="url(#sky)" />
+  <circle cx="32.5" cy="32.5" r="17" fill="#fff" mask="url(#shadow)" />
+</svg>

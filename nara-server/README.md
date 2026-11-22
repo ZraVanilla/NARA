@@ -20,18 +20,18 @@ Backend server untuk ekosistem pembelajaran NARA.
 - Python 3.12 + FastAPI
 - PostgreSQL 16
 - Redis 7
-- Mosquitto MQTT
+- HiveMQ MQTT (Docker)
 - Docker Compose
 
 ## Quick Start
 
 ```bash
 # Copy environment config
-copy .env.example .env
+cp .env.example .env
 
 # Edit .env with your API keys
 
-# Start all services
+# Start all services (API, PostgreSQL, Redis, HiveMQ)
 docker compose up -d
 
 # API docs at http://localhost:8000/docs
@@ -122,7 +122,8 @@ Key variables:
 - `REDIS_URL` — Redis connection string
 - `JWT_SECRET` — Secret for JWT signing
 - `AI_API_KEY` — AI provider API key
-- `MQTT_HOST` / `MQTT_PORT` — MQTT broker config
+- `MQTT_HOST` / `MQTT_PORT` — HiveMQ broker config
 - `PUBLIC_API_URL` — Public ngrok URL for ESP32 & website access
+- `CODING_LAB_EXECUTION_ENABLED` — Defaults to `false`. Enabling it runs learner-submitted code in a local subprocess, which is not a production-grade security boundary; only enable it in an isolated, trusted environment.
 *（内容由AI生成，仅供参考）*
 *（内容由AI生成，仅供参考）*

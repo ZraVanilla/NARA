@@ -65,7 +65,7 @@ async def process_voice_input(
     await _save_history(device_id, owner_id, text, reply)
 
     try:
-        audio_out = await generate_speech(reply, as_pcm=True)
+        audio_out = await generate_speech(reply, voice="bella", as_pcm=True)
         audio_out_b64 = base64.b64encode(audio_out).decode("ascii")
     except Exception as e:
         logger.error("TTS failed", error=str(e))

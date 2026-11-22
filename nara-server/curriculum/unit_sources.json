@@ -1,0 +1,16 @@
+{
+  "SD-01": ["kemendikdasmen-kurikulum", "buku-kemdikbud"],
+  "SD-02": ["kemendikdasmen-kurikulum", "buku-kemdikbud", "scratch"],
+  "SD-03": ["kemendikdasmen-kurikulum", "buku-kemdikbud", "teachable-machine"],
+  "SD-04": ["kemendikdasmen-kurikulum", "unesco-ai-ethics"],
+  "SMP-01": ["kemendikdasmen-kurikulum", "buku-kemdikbud", "python-docs"],
+  "SMP-02": ["kemendikdasmen-kurikulum", "buku-kemdikbud"],
+  "SMP-03": ["kemendikdasmen-kurikulum", "google-mlcc", "teachable-machine"],
+  "SMP-04": ["kemendikdasmen-kurikulum", "unesco-ai-ethics"],
+  "SMA-01": ["kemendikdasmen-kurikulum", "buku-kemdikbud", "python-docs"],
+  "SMA-02": ["kemendikdasmen-kurikulum", "buku-kemdikbud", "google-mlcc"],
+  "SMA-03": ["google-mlcc", "kemendikdasmen-kurikulum"],
+  "SMA-04": ["kemendikdasmen-kurikulum", "unesco-ai-ethics"],
+  "SMK-01": ["kemendikdasmen-kurikulum", "unesco-ai-ethics", "python-docs"],
+  "SMK-02": ["kemendikdasmen-kurikulum", "unesco-ai-ethics"]
+}

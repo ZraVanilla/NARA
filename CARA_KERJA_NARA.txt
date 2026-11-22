@@ -1,0 +1,125 @@
+CARA KERJA NARA
+
+NARA adalah ekosistem pembelajaran Koding dan Kecerdasan Artifisial yang menghubungkan website, aplikasi mobile, AI Tutor, server, ekstensi VS Code, dan perangkat belajar berbasis ESP32.
+
+1. WEBSITE NARA
+
+Website NARA menjadi pusat utama interaksi pengguna. Pengguna dapat melakukan registrasi atau login, kemudian mengakses Dashboard untuk melihat aktivitas belajar, perkembangan nilai, materi, latihan, dan perangkat yang terhubung.
+
+Fitur utama website NARA meliputi:
+
+- Belajar: pengguna memilih dan membaca materi berdasarkan jenjang, kelas, serta topik.
+- Latihan: pengguna mengerjakan soal pilihan ganda, benar-salah, jawaban singkat, dan tipe soal lainnya.
+- Pembahasan: setelah latihan selesai, website menampilkan nilai, jawaban yang salah, jawaban yang benar, penjelasan, dan rekomendasi video.
+- Progress: pengguna dapat melihat perkembangan belajar dan riwayat latihan.
+- AI Tutor: pengguna dapat bertanya tentang materi, konsep Koding dan Kecerdasan Artifisial, atau kesalahan dalam kode.
+- Coding Lab: pengguna dapat mempelajari pemrograman melalui latihan coding dan mendapatkan feedback dari AI.
+- Device: pengguna dapat melihat status perangkat NARA, melakukan pairing, mengganti mode, dan mengirim perintah.
+- Profil: pengguna dapat mengelola informasi akun dan membuat personal access token untuk ekstensi VS Code.
+
+2. SERVER NARA
+
+Website, aplikasi mobile, VS Code, dan perangkat tidak mengakses database secara langsung. Semua permintaan diproses oleh server NARA yang dibangun menggunakan FastAPI.
+
+Server bertugas untuk:
+
+- Mengelola registrasi, login, dan sesi pengguna.
+- Menyediakan materi dan bank soal.
+- Membuat serta memvalidasi sesi latihan.
+- Memeriksa jawaban dan menghitung nilai.
+- Menyimpan progress pembelajaran.
+- Mengelola pairing dan perintah perangkat.
+- Memproses percakapan dengan AI Tutor.
+- Menghubungkan website, aplikasi, VS Code, dan perangkat.
+
+Data pengguna, materi, soal, hasil latihan, progress, perangkat, dan percakapan disimpan dalam database PostgreSQL.
+
+3. PROSES BELAJAR DAN LATIHAN
+
+Pengguna memilih materi sesuai jenjang, kelas, atau topik. Website meminta data materi kepada server dan menampilkannya kepada pengguna.
+
+Ketika pengguna memulai latihan, server memilih soal yang sesuai dengan materi, jenjang pendidikan, dan tingkat kesulitan. Daftar soal disimpan sebagai bagian dari sesi latihan agar pengguna hanya dapat menjawab soal yang benar-benar diberikan oleh sistem.
+
+Setelah semua jawaban dikirim, server melakukan pemeriksaan, menghitung nilai, menyimpan hasil, dan mengirimkan pembahasan kepada website. Website kemudian menampilkan hasil latihan dan memperbarui progress pengguna.
+
+Bank soal utama disimpan dan dikurasi berdasarkan sumber pembelajaran. AI digunakan untuk membantu menjelaskan materi serta membuat variasi latihan atau remedial, bukan untuk menggantikan sumber resmi.
+
+4. AI TUTOR
+
+AI Tutor berfungsi sebagai pendamping belajar personal. Pengguna dapat bertanya menggunakan bahasa sehari-hari dan mendapatkan penjelasan yang singkat serta mudah dipahami.
+
+AI Tutor dapat membantu:
+
+- Menjelaskan materi yang belum dipahami.
+- Membahas jawaban yang salah.
+- Memberikan contoh program.
+- Menjelaskan error pada kode.
+- Memberikan saran perbaikan kode.
+- Membuat variasi latihan sesuai kebutuhan pengguna.
+
+5. CODING LAB DAN VS CODE
+
+Coding Lab menyediakan latihan pemrograman berdasarkan jenjang pengguna. Pengguna dapat mempelajari logika program, mencoba kode, dan memperoleh feedback dari AI.
+
+NARA juga menyediakan ekstensi VS Code bernama NARA Code Companion. Ekstensi ini memungkinkan pengguna untuk:
+
+- Menjalankan program dari VS Code.
+- Meminta AI menjelaskan kode yang dipilih.
+- Meminta penjelasan error dan hasil program.
+- Menjalankan fitur Run and Explain.
+- Mengirim feedback pembelajaran ke perangkat NARA.
+- Berkomunikasi dengan AI Tutor melalui sidebar VS Code.
+
+Ekstensi terhubung ke akun pengguna menggunakan personal access token yang dibuat dari halaman Profil website.
+
+6. APLIKASI MOBILE
+
+Aplikasi Flutter menyediakan fitur pembelajaran NARA melalui perangkat mobile. Pengguna dapat login, membaca materi, mengerjakan latihan, melihat progress, menggunakan AI Tutor, dan mengelola perangkat yang telah dipasangkan.
+
+Aplikasi mobile dan website menggunakan server serta data yang sama sehingga progress pengguna tetap terhubung di berbagai perangkat.
+
+7. PERANGKAT NARA
+
+Perangkat NARA menggunakan ESP32 yang dilengkapi layar TFT, mikrofon, speaker, dan kontrol tombol/joystick. Perangkat berfungsi sebagai teman belajar fisik yang dapat memberikan feedback secara langsung.
+
+Perangkat NARA dapat:
+
+- Menampilkan status dan mode pembelajaran.
+- Menampilkan antarmuka pembelajaran, materi, dan status koding.
+- Membacakan hasil dan pembahasan latihan.
+- Menerima perintah dari website, aplikasi, atau VS Code.
+- Mengirim status online dan respons perintah kepada server.
+
+8. KOMUNIKASI DENGAN PERANGKAT
+
+Komunikasi real-time dengan perangkat menggunakan MQTT. Alurnya adalah:
+
+1. Perangkat terhubung ke Wi-Fi.
+2. Perangkat terhubung ke broker MQTT.
+3. Perangkat mengirim status online dan mode aktif.
+4. Server menerima status dan menyimpannya.
+5. Website atau aplikasi menampilkan status perangkat.
+6. Pengguna mengirim perintah melalui website, aplikasi, atau VS Code.
+7. Server meneruskan perintah ke perangkat melalui MQTT.
+8. Perangkat menjalankan perintah dan mengirim respons kembali.
+9. Status pada website atau aplikasi diperbarui.
+
+Sebagai contoh, setelah pengguna menyelesaikan latihan, server dapat mengirim perintah speak kepada perangkat. Perangkat kemudian mengambil audio dari server dan membacakan hasil atau pembahasan melalui speaker.
+
+9. KEAMANAN SISTEM
+
+NARA menggunakan beberapa mekanisme keamanan:
+
+- JWT untuk sesi login website dan aplikasi.
+- Device token untuk mengautentikasi perangkat ESP32.
+- Personal access token untuk ekstensi VS Code.
+- Pairing untuk menghubungkan perangkat dengan pemiliknya.
+- Validasi kepemilikan sebelum pengguna mengendalikan perangkat.
+- Validasi sesi dan daftar soal saat jawaban latihan dikirim.
+- Validasi koneksi WebSocket dan perintah MQTT.
+
+10. KESIMPULAN
+
+NARA bukan hanya aplikasi latihan soal. NARA adalah ekosistem pembelajaran terintegrasi yang menggabungkan materi, latihan, AI Tutor, Coding Lab, VS Code, aplikasi mobile, dan perangkat fisik.
+
+Website dan aplikasi menjadi pusat aktivitas pengguna. Server memproses data, autentikasi, AI, dan komunikasi. VS Code membantu proses belajar coding, sedangkan perangkat ESP32 menjadi teman belajar fisik yang memberikan tampilan layar interaktif dan feedback suara secara langsung.

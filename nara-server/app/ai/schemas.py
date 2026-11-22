@@ -52,4 +52,17 @@ class STTResponse(BaseModel):
 
 class TTSRequest(BaseModel):
     text: str = Field(..., min_length=1, max_length=4096)
-    voice: str = Field(default="alloy")
+    voice: str = Field(default="kore")
+
+
+
+class VisionRequest(BaseModel):
+    prompt: Optional[str] = "Jelaskan gambar ini untuk saya."
+    image: str = Field(..., description="Base64 encoded JPEG or PNG image")
+    education_level: Optional[str] = "SD"
+    subject: Optional[str] = "informatika"
+
+
+class VisionResponse(BaseModel):
+    reply: str
+

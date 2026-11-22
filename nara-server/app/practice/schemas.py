@@ -35,6 +35,7 @@ class AnswerCheckResult(BaseModel):
     correct_answer: str
     explanation: Optional[str] = None
     points_earned: int
+    tts_url: Optional[str] = None
 
 
 class SessionStart(BaseModel):

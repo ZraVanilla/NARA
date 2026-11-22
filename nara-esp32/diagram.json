@@ -1,0 +1,216 @@
+{
+  "version": 1,
+  "author": "NARA Ecosystem",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "board-esp32-s3-devkitc-1",
+      "id": "esp",
+      "top": 0,
+      "left": 0,
+      "attrs": {
+        "flashSize": "16"
+      }
+    },
+    {
+      "type": "wokwi-ili9341",
+      "id": "lcd",
+      "top": -260,
+      "left": 360,
+      "attrs": {}
+    },
+    {
+      "type": "chip-mcp23017",
+      "id": "mcp",
+      "top": 280,
+      "left": 360,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-ads1115",
+      "id": "ads",
+      "top": 100,
+      "left": 360,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-analog-joystick",
+      "id": "joy",
+      "top": 60,
+      "left": 540,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn_up",
+      "top": 220,
+      "left": 600,
+      "attrs": { "color": "grey", "label": "UP" }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn_down",
+      "top": 320,
+      "left": 600,
+      "attrs": { "color": "grey", "label": "DOWN" }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn_left",
+      "top": 270,
+      "left": 550,
+      "attrs": { "color": "grey", "label": "LEFT" }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn_right",
+      "top": 270,
+      "left": 650,
+      "attrs": { "color": "grey", "label": "RIGHT" }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn_x",
+      "top": 220,
+      "left": 800,
+      "attrs": { "color": "blue", "label": "X (VOICE)" }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn_b",
+      "top": 320,
+      "left": 800,
+      "attrs": { "color": "red", "label": "B (BACK)" }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn_y",
+      "top": 270,
+      "left": 750,
+      "attrs": { "color": "yellow", "label": "Y (SETTING)" }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn_a",
+      "top": 270,
+      "left": 850,
+      "attrs": { "color": "green", "label": "A (OK)" }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn_l1",
+      "top": 150,
+      "left": 550,
+      "attrs": { "color": "purple", "label": "L1" }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn_r1",
+      "top": 150,
+      "left": 850,
+      "attrs": { "color": "purple", "label": "R1" }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn_select",
+      "top": 400,
+      "left": 640,
+      "attrs": { "color": "black", "label": "SELECT" }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn_start",
+      "top": 400,
+      "left": 760,
+      "attrs": { "color": "black", "label": "START" }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn_home",
+      "top": 400,
+      "left": 700,
+      "attrs": { "color": "white", "label": "HOME" }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn_cam",
+      "top": 150,
+      "left": 700,
+      "attrs": { "color": "orange", "label": "CAMERA" }
+    }
+  ],
+  "connections": [
+    [ "esp:GND.1", "lcd:GND", "black", [ "h0" ] ],
+    [ "esp:3V3.1", "lcd:VCC", "red", [ "h0" ] ],
+    [ "esp:3V3.1", "lcd:LED", "red", [ "h0" ] ],
+    [ "esp:19", "lcd:SCK", "purple", [ "h0" ] ],
+    [ "esp:20", "lcd:MOSI", "orange", [ "h0" ] ],
+    [ "esp:45", "lcd:CS", "green", [ "h0" ] ],
+    [ "esp:47", "lcd:D/C", "yellow", [ "h0" ] ],
+    [ "esp:21", "lcd:RST", "blue", [ "h0" ] ],
+
+    [ "esp:GND.2", "ads:GND", "black", [ "h0" ] ],
+    [ "esp:3V3.2", "ads:VDD", "red", [ "h0" ] ],
+    [ "esp:3", "ads:SDA", "green", [ "h0" ] ],
+    [ "esp:38", "ads:SCL", "yellow", [ "h0" ] ],
+    [ "ads:ADDR", "ads:GND", "black", [ "h0" ] ],
+
+    [ "esp:3V3.2", "joy:VCC", "red", [ "h0" ] ],
+    [ "esp:GND.2", "joy:GND", "black", [ "h0" ] ],
+    [ "ads:A0", "joy:HORZ", "blue", [ "h0" ] ],
+    [ "ads:A1", "joy:VERT", "green", [ "h0" ] ],
+    [ "ads:A2", "joy:SEL", "orange", [ "h0" ] ],
+
+    [ "esp:GND.2", "mcp:VSS", "black", [ "h0" ] ],
+    [ "esp:3V3.2", "mcp:VDD", "red", [ "h0" ] ],
+    [ "esp:3V3.2", "mcp:RESET", "red", [ "h0" ] ],
+    [ "esp:3", "mcp:SDA", "green", [ "h0" ] ],
+    [ "esp:38", "mcp:SCL", "yellow", [ "h0" ] ],
+    [ "mcp:A0", "esp:GND.2", "black", [ "h0" ] ],
+    [ "mcp:A1", "esp:GND.2", "black", [ "h0" ] ],
+    [ "mcp:A2", "esp:GND.2", "black", [ "h0" ] ],
+
+    [ "mcp:GPA0", "btn_up:1.l", "gray", [ "h0" ] ],
+    [ "esp:GND.2", "btn_up:2.l", "black", [ "h0" ] ],
+
+    [ "mcp:GPA1", "btn_down:1.l", "gray", [ "h0" ] ],
+    [ "esp:GND.2", "btn_down:2.l", "black", [ "h0" ] ],
+
+    [ "mcp:GPA2", "btn_left:1.l", "gray", [ "h0" ] ],
+    [ "esp:GND.2", "btn_left:2.l", "black", [ "h0" ] ],
+
+    [ "mcp:GPA3", "btn_right:1.l", "gray", [ "h0" ] ],
+    [ "esp:GND.2", "btn_right:2.l", "black", [ "h0" ] ],
+
+    [ "mcp:GPA4", "btn_a:1.l", "green", [ "h0" ] ],
+    [ "esp:GND.2", "btn_a:2.l", "black", [ "h0" ] ],
+
+    [ "mcp:GPA5", "btn_b:1.l", "red", [ "h0" ] ],
+    [ "esp:GND.2", "btn_b:2.l", "black", [ "h0" ] ],
+
+    [ "mcp:GPA6", "btn_x:1.l", "blue", [ "h0" ] ],
+    [ "esp:GND.2", "btn_x:2.l", "black", [ "h0" ] ],
+
+    [ "mcp:GPA7", "btn_y:1.l", "gold", [ "h0" ] ],
+    [ "esp:GND.2", "btn_y:2.l", "black", [ "h0" ] ],
+
+    [ "mcp:GPB0", "btn_l1:1.l", "purple", [ "h0" ] ],
+    [ "esp:GND.2", "btn_l1:2.l", "black", [ "h0" ] ],
+
+    [ "mcp:GPB1", "btn_r1:1.l", "purple", [ "h0" ] ],
+    [ "esp:GND.2", "btn_r1:2.l", "black", [ "h0" ] ],
+
+    [ "mcp:GPB2", "btn_start:1.l", "black", [ "h0" ] ],
+    [ "esp:GND.2", "btn_start:2.l", "black", [ "h0" ] ],
+
+    [ "mcp:GPB3", "btn_select:1.l", "black", [ "h0" ] ],
+    [ "esp:GND.2", "btn_select:2.l", "black", [ "h0" ] ],
+
+    [ "mcp:GPB4", "btn_home:1.l", "white", [ "h0" ] ],
+    [ "esp:GND.2", "btn_home:2.l", "black", [ "h0" ] ],
+
+    [ "mcp:GPB5", "btn_cam:1.l", "orange", [ "h0" ] ],
+    [ "esp:GND.2", "btn_cam:2.l", "black", [ "h0" ] ]
+  ],
+  "dependencies": {}
+}

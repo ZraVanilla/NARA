@@ -13,6 +13,7 @@ from sqlalchemy import select
 
 from app.core.database import AsyncSessionLocal
 from app.devices.models import Device, DevicePairing
+from app.devices.auth import is_device_authenticated
 from app.mqtt.client import mqtt_service
 from app.ai.voice_handler import process_voice_input, end_voice_session
 from app.core.logging import get_logger
@@ -31,6 +32,9 @@ async def _get_owner_id(device_id: str) -> int | None:
 
 
 async def handle_voice_input(device_id: str, payload: dict):
+    if not is_device_authenticated(device_id, payload.get("device_token")):
+        logger.warning("Rejected unauthenticated voice input", device_id=device_id)
+        return
     audio_b64 = payload.get("audio")
     if not audio_b64:
         logger.warning("Voice payload missing audio", device_id=device_id)
@@ -75,6 +79,9 @@ async def handle_voice_input(device_id: str, payload: dict):
 
 
 async def handle_voice_start(device_id: str, payload: dict):
+    if not is_device_authenticated(device_id, payload.get("device_token")):
+        logger.warning("Rejected unauthenticated voice start", device_id=device_id)
+        return
     logger.info("Voice session started", device_id=device_id)
     await mqtt_service.publish(
         device_id, "voice_status", {"status": "ready", "message": "Voice mode active"},
@@ -82,6 +89,9 @@ async def handle_voice_start(device_id: str, payload: dict):
 
 
 async def handle_voice_end(device_id: str, payload: dict):
+    if not is_device_authenticated(device_id, payload.get("device_token")):
+        logger.warning("Rejected unauthenticated voice end", device_id=device_id)
+        return
     end_voice_session(device_id)
     logger.info("Voice session ended", device_id=device_id)
     await mqtt_service.publish(

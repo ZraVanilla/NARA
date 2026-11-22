@@ -1,0 +1,272 @@
+import { useEffect, useState } from 'react';
+import { CheckCircle2, Copy, KeyRound, Loader2, Plus, Save, Server, Trash2 } from 'lucide-react';
+import { ApiError, getApiBase, naraApi, setApiBase } from '../../api/client';
+import type { PersonalAccessToken, User } from '../../types/nara';
+
+interface SettingsViewProps {
+  user: User;
+  onUserUpdated: (user: User) => void;
+}
+
+const LEVELS = ['SD', 'SMP', 'SMA', 'SMK'];
+
+export function SettingsView({ user, onUserUpdated }: SettingsViewProps) {
+  const [name, setName] = useState(user.name);
+  const [level, setLevel] = useState(user.education_level || 'SD');
+  const [grade, setGrade] = useState(user.grade ? String(user.grade) : '');
+  const [saving, setSaving] = useState(false);
+  const [msg, setMsg] = useState('');
+  const [err, setErr] = useState('');
+
+  // Server API override
+  const [apiUrl, setApiUrl] = useState(() => getApiBase());
+
+  // PAT
+  const [tokens, setTokens] = useState<PersonalAccessToken[]>([]);
+  const [tokenName, setTokenName] = useState('');
+  const [newTokenSecret, setNewTokenSecret] = useState('');
+  const [creatingToken, setCreatingToken] = useState(false);
+
+  useEffect(() => {
+    naraApi
+      .listTokens()
+      .then((res) => setTokens(res || []))
+      .catch(() => {});
+  }, []);
+
+  async function handleSaveProfile(e: React.FormEvent) {
+    e.preventDefault();
+    setSaving(true);
+    setMsg('');
+    setErr('');
+    try {
+      const updated = await naraApi.updateMe({
+        name: name.trim(),
+        education_level: level,
+        grade: grade ? Number(grade) : null,
+      });
+      onUserUpdated(updated);
+      setMsg('Profil akun berhasil diperbarui!');
+    } catch (error) {
+      setErr(error instanceof ApiError ? error.detail : 'Gagal memperbarui profil.');
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleCreateToken(e: React.FormEvent) {
+    e.preventDefault();
+    if (!tokenName.trim()) return;
+    setCreatingToken(true);
+    setErr('');
+    try {
+      const created = await naraApi.createToken(tokenName.trim());
+      setNewTokenSecret(created.token);
+      setTokenName('');
+      const refreshed = await naraApi.listTokens();
+      setTokens(refreshed || []);
+    } catch (error) {
+      setErr(error instanceof ApiError ? error.detail : 'Gagal membuat token akses.');
+    } finally {
+      setCreatingToken(false);
+    }
+  }
+
+  async function handleRevoke(id: number) {
+    try {
+      await naraApi.revokeToken(id);
+      setTokens((prev) => prev.filter((t) => t.id !== id));
+    } catch {
+      setErr('Gagal mencabut token.');
+    }
+  }
+
+  return (
+    <div className="mx-auto max-w-3xl space-y-6">
+      <div>
+        <h1 className="text-2xl font-extrabold text-slate-900">Pengaturan Akun &amp; Token</h1>
+        <p className="text-sm text-slate-500">
+          Sesuaikan jenjang pendidikan agar materi &amp; soal otomatis cocok, serta kelola token integrasi.
+        </p>
+      </div>
+
+      {msg && (
+        <div className="flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">
+          <CheckCircle2 className="h-4 w-4" />
+          {msg}
+        </div>
+      )}
+      {err && (
+        <div className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-800">
+          {err}
+        </div>
+      )}
+
+      {/* Profile Form */}
+      <form
+        onSubmit={handleSaveProfile}
+        className="space-y-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm"
+      >
+        <h2 className="text-base font-extrabold text-slate-900">Profil Siswa</h2>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label className="mb-1 block text-xs font-bold text-slate-600">Nama Lengkap</label>
+            <input
+              type="text"
+              required
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-blue-500"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-bold text-slate-600">Email</label>
+            <input
+              type="email"
+              disabled
+              value={user.email}
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-500"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-bold text-slate-600">Jenjang Pendidikan</label>
+            <select
+              value={level}
+              onChange={(e) => setLevel(e.target.value)}
+              className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-blue-500"
+            >
+              {LEVELS.map((l) => (
+                <option key={l} value={l}>
+                  {l}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-bold text-slate-600">Kelas</label>
+            <input
+              type="number"
+              min={1}
+              max={12}
+              value={grade}
+              onChange={(e) => setGrade(e.target.value)}
+              placeholder="Contoh: 8"
+              className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-blue-500"
+            />
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          disabled={saving}
+          className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-xs font-bold text-white transition hover:bg-blue-700 disabled:opacity-60"
+        >
+          {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+          Simpan Perubahan
+        </button>
+      </form>
+
+      {/* Personal Access Tokens */}
+      <div className="space-y-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="flex items-center gap-2">
+          <KeyRound className="h-5 w-5 text-blue-600" />
+          <h2 className="text-base font-extrabold text-slate-900">Personal Access Tokens (PAT)</h2>
+        </div>
+        <p className="text-xs text-slate-500">
+          Gunakan token ini untuk menghubungkan ekstensi VS Code atau aplikasi desktop NARA.
+        </p>
+
+        <form onSubmit={handleCreateToken} className="flex flex-col gap-2 sm:flex-row">
+          <input
+            type="text"
+            value={tokenName}
+            onChange={(e) => setTokenName(e.target.value)}
+            placeholder="Nama token (mis. VS Code Laptop)"
+            className="flex-1 rounded-xl border border-slate-300 px-3.5 py-2 text-sm outline-none focus:border-blue-500"
+          />
+          <button
+            type="submit"
+            disabled={creatingToken || !tokenName.trim()}
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white hover:bg-slate-800 disabled:opacity-50"
+          >
+            <Plus className="h-4 w-4" />
+            Buat Token
+          </button>
+        </form>
+
+        {newTokenSecret && (
+          <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4">
+            <p className="text-xs font-bold text-amber-800">
+              Salin token sekarang — hanya ditampilkan sekali:
+            </p>
+            <div className="mt-2 flex items-center gap-2">
+              <code className="flex-1 overflow-x-auto rounded-lg bg-white px-3 py-2 font-mono text-xs text-slate-800">
+                {newTokenSecret}
+              </code>
+              <button
+                type="button"
+                onClick={() => navigator.clipboard?.writeText(newTokenSecret)}
+                className="rounded-lg bg-amber-600 p-2 text-white hover:bg-amber-700"
+                title="Salin"
+              >
+                <Copy className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+        )}
+
+        <div className="divide-y divide-slate-100">
+          {tokens.length === 0 ? (
+            <p className="py-3 text-xs text-slate-400">Belum ada token aktif.</p>
+          ) : (
+            tokens.map((t) => (
+              <div key={t.id} className="flex items-center justify-between py-3 text-xs">
+                <div>
+                  <p className="font-bold text-slate-800">{t.name}</p>
+                  <p className="font-mono text-slate-400">
+                    {t.prefix}••• • dibuat {new Date(t.created_at).toLocaleDateString('id-ID')}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleRevoke(t.id)}
+                  className="inline-flex items-center gap-1 rounded-lg border border-rose-200 px-2.5 py-1.5 font-bold text-rose-600 hover:bg-rose-50"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                  Cabut
+                </button>
+              </div>
+            ))
+          )}
+        </div>
+      </div>
+
+      {/* API Endpoint Override */}
+      <div className="space-y-3 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="flex items-center gap-2">
+          <Server className="h-5 w-5 text-slate-600" />
+          <h2 className="text-base font-extrabold text-slate-900">Server API NARA</h2>
+        </div>
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <input
+            type="url"
+            value={apiUrl}
+            onChange={(e) => setApiUrl(e.target.value)}
+            placeholder="Kosongkan untuk otomatis (origin saat ini)"
+            className="flex-1 rounded-xl border border-slate-300 px-3.5 py-2 font-mono text-xs outline-none focus:border-blue-500"
+          />
+          <button
+            type="button"
+            onClick={() => {
+              setApiBase(apiUrl);
+              setMsg('URL Server API diperbarui.');
+            }}
+            className="rounded-xl border border-slate-300 px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50"
+          >
+            Terapkan
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

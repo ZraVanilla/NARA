@@ -24,6 +24,10 @@ dist/
 
 # === Docker / runtime ===
 *.log
+*_log.txt
+*_log[0-9].txt
+*.tar.gz
+tsconfig.tsbuildinfo
 
 # === OS ===
 Thumbs.db

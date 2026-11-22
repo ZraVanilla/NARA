@@ -181,7 +181,7 @@ Redis
 
 ```text
 MQTT
-Mosquitto
+HiveMQ
 ```
 
 ## Realtime website communication
@@ -691,7 +691,7 @@ Do not scatter state variables across unrelated modules.
 
 # 20. MQTT
 
-Use Mosquitto as the MQTT broker.
+Use HiveMQ as the MQTT broker.
 
 Recommended topic structure:
 
@@ -1174,7 +1174,7 @@ Initial services:
 nara-api
 postgres
 redis
-mosquitto
+hivemq
 ```
 
 The coding sandbox may be separated into its own service/container architecture.
@@ -1551,7 +1551,7 @@ Online/offline
 Implement:
 
 ```text
-Mosquitto
+HiveMQ
 MQTT service
 Topics
 Message schemas

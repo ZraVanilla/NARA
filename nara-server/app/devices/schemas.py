@@ -14,6 +14,7 @@ class DeviceCommandType(str, enum.Enum):
     GET_SENSOR = "get_sensor"
     START_RECORDING = "start_recording"
     STOP_RECORDING = "stop_recording"
+    SPEAK = "speak"
 
 
 class DeviceCreate(BaseModel):
@@ -49,12 +50,29 @@ class DeviceListResponse(BaseModel):
 
 class PairingResponse(BaseModel):
     device_id: int
-    pairing_code: str
     expires_in_seconds: int = 300
 
 
+class PairingStart(BaseModel):
+    device_id: str = Field(..., min_length=4, max_length=64)
+
+
 class PairingConfirm(BaseModel):
-    pairing_code: str
+    pairing_code: str = Field(..., pattern=r"^\d{6}$")
+
+
+class LinkByCodeRequest(BaseModel):
+    code: str = Field(..., pattern=r"^\d{6}$")
+
+
+class DeviceRequestCode(BaseModel):
+    device_id: str = Field(..., min_length=4, max_length=64)
+
+
+class DeviceCodeResponse(BaseModel):
+    device_id: str
+    code: str
+    expires_in_seconds: int = 600
 
 
 class DeviceCommandRequest(BaseModel):
@@ -80,3 +98,37 @@ class DeviceSensorData(BaseModel):
     light_level: Optional[float] = None
     battery_level: Optional[int] = None
     timestamp: datetime
+
+
+class DeviceBootstrapRequest(BaseModel):
+    device_id: str = Field(..., min_length=4, max_length=64)
+    firmware_version: Optional[str] = Field(default=None, max_length=32)
+    mac_address: Optional[str] = Field(default=None, max_length=32)
+
+
+class DeviceBootstrapFirmware(BaseModel):
+    version: str
+    url: str = ""
+    update_available: bool = False
+
+
+class DeviceBootstrapUser(BaseModel):
+    name: str
+    education_level: str = ""
+    grade: Optional[int] = None
+    xp: int = 0
+    streak_days: int = 1
+
+
+class DeviceBootstrapResponse(BaseModel):
+    device_id: str
+    api_url: str
+    mqtt_uri: str
+    mqtt_username: str = ""
+    mqtt_password: str = ""
+    device_token: Optional[str] = None
+    paired: bool = False
+    pairing_code: Optional[str] = None
+    mode: str = "learning"
+    user: Optional[DeviceBootstrapUser] = None
+    firmware: DeviceBootstrapFirmware

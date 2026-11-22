@@ -1,6 +1,8 @@
 from contextlib import asynccontextmanager
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+import os
 from sqlalchemy import text
 
 from app.core.config import settings
@@ -29,13 +31,14 @@ from app.mqtt.client import mqtt_service
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     setup_logging()
-    async with engine.begin() as conn:
-        await conn.run_sync(Base.metadata.create_all)
-    await mqtt_service.connect()
+    if settings.AUTO_CREATE_SCHEMA:
+        async with engine.begin() as conn:
+            await conn.run_sync(Base.metadata.create_all)
     from app.mqtt.events import register_events
     from app.mqtt.voice_events import register_voice_events
     register_events()
     register_voice_events()
+    await mqtt_service.connect()
     yield
     await mqtt_service.disconnect()
     await engine.dispose()
@@ -88,5 +91,15 @@ async def health_ready():
             await session.execute(text("SELECT 1"))
             break
         return {"status": "ready", "database": "ok"}
-    except Exception as e:
-        return {"status": "not_ready", "database": str(e)}
+    except Exception:
+        raise HTTPException(status_code=503, detail="Database is not ready")
+
+
+static_dir = "/app/static" if os.path.exists("/app/static") else "static"
+website_dir = "/app/static/website" if os.path.exists("/app/static/website") else "static/website"
+
+if os.path.exists(static_dir):
+    app.mount("/static", StaticFiles(directory=static_dir), name="static")
+if os.path.exists(website_dir):
+    app.mount("/", StaticFiles(directory=website_dir, html=True), name="website")
+

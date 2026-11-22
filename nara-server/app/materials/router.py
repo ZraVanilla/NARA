@@ -14,7 +14,7 @@ router = APIRouter(prefix="/api/v1/materials", tags=["materials"])
 @router.get("", response_model=MaterialListResponse)
 async def list_materials(
     page: int = Query(1, ge=1),
-    page_size: int = Query(20, ge=1, le=50),
+    page_size: int = Query(20, ge=1, le=100),
     subject: str | None = Query(None),
     education_level: str | None = Query(None),
     grade: int | None = Query(None),
@@ -30,8 +30,12 @@ async def list_materials(
         base = base.where(Material.subject == subject)
         count = count.where(Material.subject == subject)
     if education_level:
-        base = base.where(Material.education_level == education_level)
-        count = count.where(Material.education_level == education_level)
+        level_filter = (
+            (Material.education_level == education_level)
+            | Material.education_level.ilike(f"{education_level}-%")
+        )
+        base = base.where(level_filter)
+        count = count.where(level_filter)
     if grade:
         base = base.where(Material.grade == grade)
         count = count.where(Material.grade == grade)

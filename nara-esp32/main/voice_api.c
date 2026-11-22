@@ -1,20 +1,59 @@
 #include "voice_api.h"
 #include "hardware.h"
 #include "nara_config.h"
+#include "nara_bootstrap.h"
 
 #include <stdlib.h>
 #include <string.h>
+#include <math.h>
 #include "esp_log.h"
+#include "esp_heap_caps.h"
 #include "esp_http_client.h"
 #include "esp_crt_bundle.h"
 #include "cJSON.h"
 #include "freertos/FreeRTOS.h"
+#include "freertos/semphr.h"
 #include "freertos/task.h"
 
 #define TAG "voice"
 #define VOICE_URL NARA_API_URL "/api/v1/devices/voice"
+#define VISION_URL NARA_API_URL "/api/v1/devices/vision"
 #define SPEAK_URL NARA_API_URL "/api/v1/devices/learn/speak"
 #define SAMPLE_RATE 16000
+
+static SemaphoreHandle_t playback_mutex;
+static volatile int s_speaker_volume = 80; /* 0..100% */
+
+void voice_api_set_volume(int percent) {
+    if (percent < 0) percent = 0;
+    if (percent > 100) percent = 100;
+    s_speaker_volume = percent;
+    ESP_LOGI(TAG, "Volume speaker diatur ke %d%%", percent);
+}
+
+int voice_api_get_volume(void) {
+    return s_speaker_volume;
+}
+
+void voice_api_play_beep(void) {
+    const int n = SAMPLE_RATE / 6; /* ~166 ms chime */
+    int16_t *buf = malloc((size_t)n * sizeof(int16_t));
+    if (!buf) return;
+    for (int i = 0; i < n; ++i) {
+        float t = (float)i / (float)SAMPLE_RATE;
+        float env = (i < 200) ? ((float)i / 200.0f) : ((n - i < 400) ? ((float)(n - i) / 400.0f) : 1.0f);
+        buf[i] = (int16_t)(sinf(2.0f * 3.14159265f * 880.0f * t) * 14000.0f * env);
+    }
+    voice_api_play_pcm(buf, (size_t)n * sizeof(int16_t));
+    free(buf);
+}
+
+bool voice_api_init(void) {
+    if (playback_mutex) return true;
+    playback_mutex = xSemaphoreCreateMutex();
+    if (!playback_mutex) ESP_LOGE(TAG, "mutex playback gagal dibuat");
+    return playback_mutex != NULL;
+}
 
 /* ---------- base64 ---------- */
 
@@ -83,10 +122,11 @@ static esp_err_t http_event(esp_http_client_event_t *evt) {
     case HTTP_EVENT_ON_DATA:
         if (evt->data_len <= 0) break;
         if (ctx->len + evt->data_len + 1 > ctx->cap) {
-            ctx->cap = (ctx->len + evt->data_len + 1) * 2;
-            char *nb = realloc(ctx->buf, ctx->cap);
+            size_t new_cap = (ctx->len + evt->data_len + 1) * 2;
+            char *nb = realloc(ctx->buf, new_cap);
             if (!nb) return ESP_ERR_NO_MEM;
             ctx->buf = nb;
+            ctx->cap = new_cap;
         }
         memcpy(ctx->buf + ctx->len, evt->data, evt->data_len);
         ctx->len += evt->data_len;
@@ -101,29 +141,96 @@ static esp_err_t http_event(esp_http_client_event_t *evt) {
     return ESP_OK;
 }
 
-/* ---------- record ---------- */
+/* ---------- record & smart VAD ---------- */
+
+static volatile bool s_record_stop_requested = false;
+
+void voice_api_stop_record(void) {
+    s_record_stop_requested = true;
+    ESP_LOGI(TAG, "Permintaan penghentian rekam diterima");
+}
+
+static void *audio_alloc(size_t size) {
+    void *ptr = heap_caps_malloc(size, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+    if (!ptr) {
+        ptr = malloc(size);
+    }
+    return ptr;
+}
 
 bool voice_api_record(int seconds, uint8_t **out_wav, size_t *out_wav_len) {
-    if (seconds < 1 || seconds > 10) seconds = 3;
+    if (seconds < 1 || seconds > 10) seconds = 7; // Default 7s batas maksimum
     size_t total = (size_t)seconds * SAMPLE_RATE;
-    int32_t *samples = malloc(total * sizeof(int32_t));
+    int32_t *samples = (int32_t *)audio_alloc(total * sizeof(int32_t));
     if (!samples) return false;
 
+    s_record_stop_requested = false;
     size_t got = 0;
-    while (got < total) {
+
+    // Parameter Smart Voice Activity Detection (VAD)
+    const size_t CHUNK_SAMPLES = 800; // 50ms per jendela analisis pada 16kHz
+    const int32_t ENERGY_THRESHOLD = 400; // Nilai RMS ambang batas suara aktif
+    const int REQUIRED_SILENCE_FRAMES = 15; // 15 x 50ms = 750ms hening setelah bicara -> stop
+    const int MIN_SPEECH_FRAMES = 8; // Minimal 400ms bicara aktif sebelum boleh auto-stop
+    const int MAX_INITIAL_SILENCE_FRAMES = 60; // 3.0s hening awal tanpa suara sama sekali -> timeout
+
+    bool speech_detected = false;
+    int speech_frames = 0;
+    int silence_frames = 0;
+
+    ESP_LOGI(TAG, "Mulai merekam suara (Smart VAD aktif, maks %d detik)...", seconds);
+
+    while (got < total && !s_record_stop_requested) {
+        size_t to_read = (total - got < CHUNK_SAMPLES) ? (total - got) : CHUNK_SAMPLES;
         size_t n = 0;
-        if (!nara_audio_read(samples + got, total - got, &n) || n == 0) break;
+        if (!nara_audio_read(samples + got, to_read, &n) || n == 0) break;
+
+        // Hitung RMS energi suara pada chunk ini
+        int64_t sum_sq = 0;
+        for (size_t i = 0; i < n; i++) {
+            int16_t s16 = (int16_t)(samples[got + i] >> 16);
+            sum_sq += (int64_t)s16 * s16;
+        }
+        int32_t rms = (n > 0) ? (int32_t)sqrt(sum_sq / n) : 0;
         got += n;
+
+        if (rms > ENERGY_THRESHOLD) {
+            speech_detected = true;
+            speech_frames++;
+            silence_frames = 0;
+        } else {
+            silence_frames++;
+
+            // Jika pengguna sudah bicara cukup lalu terdiam selama 750ms -> Auto Stop
+            if (speech_detected && speech_frames >= MIN_SPEECH_FRAMES && silence_frames >= REQUIRED_SILENCE_FRAMES) {
+                ESP_LOGI(TAG, "Smart VAD: Selesai berbicara terdeteksi (keheningan %d ms). Mengirim...",
+                         silence_frames * 50);
+                break;
+            }
+
+            // Jika 3 detik pertama tidak ada suara sama sekali -> Timeout
+            if (!speech_detected && silence_frames >= MAX_INITIAL_SILENCE_FRAMES) {
+                ESP_LOGI(TAG, "Smart VAD: Tidak ada suara pengguna dalam 3 detik awal.");
+                break;
+            }
+        }
     }
-    if (got < SAMPLE_RATE / 4) {  // terlalu singkat / mic mati
+
+    if (s_record_stop_requested) {
+        ESP_LOGI(TAG, "Perekaman dihentikan lebih awal oleh pengguna.");
+    }
+
+    if (got < SAMPLE_RATE / 4) { // Terlalu singkat / mic mati
+        ESP_LOGW(TAG, "Record gagal: hanya %u sampel, butuh >= %u (cek INMP441/L-R)",
+                 (unsigned)got, (unsigned)(SAMPLE_RATE / 4));
         free(samples);
         return false;
     }
 
-    // Konversi 32-bit slot (24-bit terisi) -> 16-bit PCM.
+    // Konversi 32-bit slot (24-bit terisi) -> 16-bit PCM WAV
     size_t pcm_bytes = got * 2;
     size_t wav_len = 44 + pcm_bytes;
-    uint8_t *wav = malloc(wav_len);
+    uint8_t *wav = (uint8_t *)audio_alloc(wav_len);
     if (!wav) { free(samples); return false; }
 
     // WAV header RIFF
@@ -150,23 +257,38 @@ bool voice_api_record(int seconds, uint8_t **out_wav, size_t *out_wav_len) {
     free(samples);
     *out_wav = wav;
     *out_wav_len = wav_len;
-    ESP_LOGI(TAG, "recorded %u ms -> %d bytes WAV", (unsigned)(got * 1000 / SAMPLE_RATE), (int)wav_len);
+    ESP_LOGI(TAG, "Audio siap: %u ms (VAD adaptif) -> %d bytes WAV",
+             (unsigned)(got * 1000 / SAMPLE_RATE), (int)wav_len);
     return true;
 }
 
 /* ---------- ask ---------- */
 
-bool voice_api_ask(const uint8_t *wav, size_t wav_len,
-                   char **out_reply, int16_t **out_pcm, size_t *out_pcm_len) {
+static bool ask_common(const uint8_t *wav, size_t wav_len, const char *image_b64,
+                       const char *vision_mode,
+                       const char *url, char **out_text, char **out_reply,
+                       int16_t **out_pcm, size_t *out_pcm_len) {
+    if (!wav || wav_len == 0 || !url || !out_text || !out_reply || !out_pcm || !out_pcm_len)
+        return false;
+    *out_text = NULL;
+    *out_reply = NULL;
+    *out_pcm = NULL;
+    *out_pcm_len = 0;
+
     size_t b64_len = ((wav_len + 2) / 3) * 4 + 1;
     char *b64 = malloc(b64_len);
     if (!b64) return false;
     b64_encode(wav, wav_len, b64);
 
     cJSON *root = cJSON_CreateObject();
+    if (!root) {
+        free(b64);
+        return false;
+    }
     cJSON_AddStringToObject(root, "device_id", NARA_DEVICE_ID);
     cJSON_AddStringToObject(root, "audio", b64);
-    cJSON_AddStringToObject(root, "education_level", "SD");
+    if (image_b64) cJSON_AddStringToObject(root, "image", image_b64);
+    if (vision_mode && vision_mode[0]) cJSON_AddStringToObject(root, "vision_mode", vision_mode);
     cJSON_AddStringToObject(root, "subject", "informatika");
     char *json = cJSON_PrintUnformatted(root);
     cJSON_Delete(root);
@@ -181,13 +303,13 @@ bool voice_api_ask(const uint8_t *wav, size_t wav_len,
     ctx.buf[0] = '\0';
 
     esp_http_client_config_t cfg = {
-        .url = VOICE_URL,
+        .url = url,
         .method = HTTP_METHOD_POST,
         .event_handler = http_event,
         .user_data = &ctx,
         .timeout_ms = 60000,
         .buffer_size = 4096,
-        .buffer_size_tx = 4096,
+        .buffer_size_tx = 8192,
         .skip_cert_common_name_check = false,
         .crt_bundle_attach = esp_crt_bundle_attach,
     };
@@ -195,6 +317,7 @@ bool voice_api_ask(const uint8_t *wav, size_t wav_len,
     if (!client) { free(ctx.buf); cJSON_free(json); return false; }
 
     esp_http_client_set_header(client, "Content-Type", "application/json");
+    esp_http_client_set_header(client, "X-NARA-Device-Token", nara_runtime_device_token());
     esp_http_client_set_post_field(client, json, (int)strlen(json));
     esp_err_t err = esp_http_client_perform(client);
     int status = esp_http_client_get_status_code(client);
@@ -208,6 +331,7 @@ bool voice_api_ask(const uint8_t *wav, size_t wav_len,
     }
 
     cJSON *resp = cJSON_Parse(ctx.buf);
+    const cJSON *text = resp ? cJSON_GetObjectItem(resp, "text") : NULL;
     const cJSON *reply = resp ? cJSON_GetObjectItem(resp, "reply") : NULL;
     const cJSON *audio = resp ? cJSON_GetObjectItem(resp, "audio") : NULL;
     if (!reply || !cJSON_IsString(reply)) {
@@ -216,7 +340,17 @@ bool voice_api_ask(const uint8_t *wav, size_t wav_len,
         return false;
     }
 
+    *out_text = strdup(cJSON_IsString(text) ? text->valuestring : "-");
     *out_reply = strdup(reply->valuestring);
+    if (!*out_text || !*out_reply) {
+        free(*out_text);
+        free(*out_reply);
+        *out_text = NULL;
+        *out_reply = NULL;
+        cJSON_Delete(resp);
+        free(ctx.buf);
+        return false;
+    }
 
     if (audio && cJSON_IsString(audio) && audio->valuestring[0]) {
         size_t ab64 = strlen(audio->valuestring);
@@ -253,6 +387,28 @@ bool voice_api_ask(const uint8_t *wav, size_t wav_len,
     return true;
 }
 
+bool voice_api_ask(const uint8_t *wav, size_t wav_len,
+                   char **out_text, char **out_reply,
+                   int16_t **out_pcm, size_t *out_pcm_len) {
+    return ask_common(wav, wav_len, NULL, NULL, VOICE_URL,
+                      out_text, out_reply, out_pcm, out_pcm_len);
+}
+
+bool voice_api_ask_vision(const uint8_t *wav, size_t wav_len, const char *image_b64,
+                          char **out_text, char **out_reply,
+                          int16_t **out_pcm, size_t *out_pcm_len) {
+    return ask_common(wav, wav_len, image_b64, "general", VISION_URL,
+                      out_text, out_reply, out_pcm, out_pcm_len);
+}
+
+bool voice_api_ask_vision_mode(const uint8_t *wav, size_t wav_len, const char *image_b64,
+                               const char *vision_mode,
+                               char **out_text, char **out_reply,
+                               int16_t **out_pcm, size_t *out_pcm_len) {
+    return ask_common(wav, wav_len, image_b64, vision_mode, VISION_URL,
+                      out_text, out_reply, out_pcm, out_pcm_len);
+}
+
 /* Teman belajar: kirim teks ke server, dapatkan audio, lalu mainkan. */
 bool voice_api_speak(const char *text) {
     cJSON *root = cJSON_CreateObject();
@@ -283,6 +439,7 @@ bool voice_api_speak(const char *text) {
     if (!client) { free(ctx.buf); cJSON_free(json); return false; }
 
     esp_http_client_set_header(client, "Content-Type", "application/json");
+    esp_http_client_set_header(client, "X-NARA-Device-Token", nara_runtime_device_token());
     esp_http_client_set_post_field(client, json, (int)strlen(json));
     esp_err_t err = esp_http_client_perform(client);
     int status = esp_http_client_get_status_code(client);
@@ -316,15 +473,89 @@ bool voice_api_speak(const char *text) {
     return ok;
 }
 
-/* Playback: mainkan buffer PCM mentah (16 kHz mono 16-bit) via MAX98357. */
+/* Playback: mainkan buffer PCM mentah (16 kHz mono 16-bit) via MAX98357 dengan gain volume. */
 void voice_api_play_pcm(const int16_t *pcm, size_t pcm_len) {
+    if (!playback_mutex || !pcm || pcm_len == 0) return;
+    if (xSemaphoreTake(playback_mutex, portMAX_DELAY) != pdTRUE) return;
+    int vol = s_speaker_volume;
+    int16_t scaled[512];
     const int16_t *p = pcm;
     size_t remain = pcm_len / sizeof(int16_t);
     while (remain > 0) {
         size_t written = 0;
-        size_t chunk = remain < 1024 ? remain : 1024;
-        if (!nara_audio_write(p, chunk, &written) || written == 0) break;
+        size_t chunk = remain < 512 ? remain : 512;
+        const int16_t *src = p;
+        if (vol != 100) {
+            for (size_t i = 0; i < chunk; ++i) {
+                scaled[i] = (int16_t)(((int32_t)p[i] * vol) / 100);
+            }
+            src = scaled;
+        }
+        if (!nara_audio_write(src, chunk, &written) || written == 0) break;
         p += written;
         remain -= written;
     }
+    xSemaphoreGive(playback_mutex);
+}
+
+/* HTTP + WAV/PCM: download WAV (16 kHz mono 16-bit) dari URL lalu stream
+ * langsung ke I2S DMA (MAX98357) — tanpa decoder MP3/Opus. Blocking sampai
+ * selesai playback. Digunakan untuk feedback suara jawaban salah. */
+bool voice_api_speak_url(const char *url) {
+    if (!url || !url[0]) return false;
+
+    http_ctx_t ctx = {0};
+    ctx.cap = 4096;
+    ctx.buf = malloc(ctx.cap);
+    if (!ctx.buf) return false;
+    ctx.buf[0] = '\0';
+
+    esp_http_client_config_t cfg = {
+        .url = url,
+        .method = HTTP_METHOD_GET,
+        .event_handler = http_event,
+        .user_data = &ctx,
+        .timeout_ms = 30000,
+        .buffer_size = 4096,
+        .buffer_size_tx = 1024,
+        .skip_cert_common_name_check = false,
+        .crt_bundle_attach = esp_crt_bundle_attach,
+    };
+    esp_http_client_handle_t client = esp_http_client_init(&cfg);
+    if (!client) { free(ctx.buf); return false; }
+    esp_http_client_set_header(client, "X-NARA-Device-Token", nara_runtime_device_token());
+
+    esp_err_t err = esp_http_client_perform(client);
+    int status = esp_http_client_get_status_code(client);
+    esp_http_client_cleanup(client);
+
+    bool ok = false;
+    if (err == ESP_OK && status >= 200 && status < 300 && ctx.len > 44 &&
+        memcmp(ctx.buf, "RIFF", 4) == 0) {
+        // Cari chunk "data" (aman walau ada chunk lain seperti LIST/JUNK)
+        size_t off = 12;
+        size_t data_len = 0;
+        while (off + 8 <= ctx.len) {
+            uint32_t csz = 0;
+            memcpy(&csz, ctx.buf + off + 4, 4);
+            if (memcmp(ctx.buf + off, "data", 4) == 0) {
+                off += 8;
+                data_len = (off + csz <= ctx.len) ? csz : (ctx.len - off);
+                break;
+            }
+            off += 8 + csz + (csz & 1);  // chunk padding
+        }
+        if (data_len > 0 && off + data_len <= ctx.len) {
+            voice_api_play_pcm((const int16_t *)(ctx.buf + off), data_len);
+            ESP_LOGI(TAG, "WAV dimainkan: %d bytes dari %s", (int)data_len, url);
+            ok = true;
+        } else {
+            ESP_LOGW(TAG, "WAV tanpa chunk data (len=%d)", (int)ctx.len);
+        }
+    } else {
+        ESP_LOGE(TAG, "WAV download gagal: HTTP %d err=%d len=%d", status, err, (int)ctx.len);
+    }
+
+    free(ctx.buf);
+    return ok;
 }
