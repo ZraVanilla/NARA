@@ -1,7 +1,18 @@
 import { useEffect, useState } from 'react';
-import { CheckCircle2, Copy, KeyRound, Loader2, Plus, Save, Server, Trash2 } from 'lucide-react';
+import {
+  Activity,
+  CheckCircle2,
+  Copy,
+  KeyRound,
+  Loader2,
+  Plus,
+  RefreshCw,
+  Save,
+  Server,
+  Trash2,
+} from 'lucide-react';
 import { ApiError, getApiBase, naraApi, setApiBase } from '../../api/client';
-import type { PersonalAccessToken, User } from '../../types/nara';
+import type { PersonalAccessToken, SystemHealth, User } from '../../types/nara';
 
 interface SettingsViewProps {
   user: User;
@@ -27,11 +38,28 @@ export function SettingsView({ user, onUserUpdated }: SettingsViewProps) {
   const [newTokenSecret, setNewTokenSecret] = useState('');
   const [creatingToken, setCreatingToken] = useState(false);
 
+  // System Health Monitor
+  const [health, setHealth] = useState<SystemHealth | null>(null);
+  const [loadingHealth, setLoadingHealth] = useState(false);
+
+  async function refreshHealth() {
+    setLoadingHealth(true);
+    try {
+      const h = await naraApi.getSystemHealth();
+      setHealth(h);
+    } catch {
+      setHealth(null);
+    } finally {
+      setLoadingHealth(false);
+    }
+  }
+
   useEffect(() => {
     naraApi
       .listTokens()
       .then((res) => setTokens(res || []))
       .catch(() => {});
+    refreshHealth();
   }, []);
 
   async function handleSaveProfile(e: React.FormEvent) {
@@ -239,6 +267,100 @@ export function SettingsView({ user, onUserUpdated }: SettingsViewProps) {
             ))
           )}
         </div>
+      </div>
+
+      {/* System Health Monitor */}
+      <div className="space-y-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Activity className="h-5 w-5 text-emerald-600" />
+            <h2 className="text-base font-extrabold text-slate-900">System Health Monitor</h2>
+          </div>
+          <button
+            type="button"
+            onClick={refreshHealth}
+            disabled={loadingHealth}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-50"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${loadingHealth ? 'animate-spin' : ''}`} />
+            Cek Ulang
+          </button>
+        </div>
+
+        {health ? (
+          <div className="space-y-3">
+            <div className="grid gap-3 sm:grid-cols-3">
+              {[
+                {
+                  name: 'PostgreSQL',
+                  ok: health.services.database.ok,
+                  sub:
+                    health.services.database.latency_ms != null
+                      ? `${health.services.database.latency_ms} ms`
+                      : 'Offline',
+                },
+                {
+                  name: 'Redis Cache',
+                  ok: health.services.redis.ok,
+                  sub:
+                    health.services.redis.latency_ms != null
+                      ? `${health.services.redis.latency_ms} ms`
+                      : 'Offline',
+                },
+                {
+                  name: 'HiveMQ MQTT',
+                  ok: health.services.mqtt.ok,
+                  sub: `${health.services.mqtt.host}:${health.services.mqtt.port}`,
+                },
+              ].map((svc) => (
+                <div
+                  key={svc.name}
+                  className="rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 text-xs"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="font-bold text-slate-800">{svc.name}</span>
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase ${
+                        svc.ok
+                          ? 'bg-emerald-100 text-emerald-700'
+                          : 'bg-rose-100 text-rose-700'
+                      }`}
+                    >
+                      {svc.ok ? 'Online' : 'Down'}
+                    </span>
+                  </div>
+                  <p className="mt-1 font-mono text-[11px] text-slate-500">{svc.sub}</p>
+                </div>
+              ))}
+            </div>
+            <div className="flex flex-wrap gap-3 rounded-2xl border border-slate-100 bg-slate-50 px-4 py-3 text-xs text-slate-600">
+              <span>
+                AI: <strong>{health.ai.provider}</strong> ({health.ai.model}) •{' '}
+                {health.ai.primary_key_count} key
+              </span>
+              <span>•</span>
+              <span>
+                Materi: <strong>{health.stats.materials}</strong> • Soal:{' '}
+                <strong>{health.stats.questions}</strong>
+              </span>
+              <span>•</span>
+              <span>
+                Konsol Online:{' '}
+                <strong>
+                  {health.stats.devices_online}/{health.stats.devices_total}
+                </strong>
+              </span>
+              <span>•</span>
+              <span>
+                Cache TTS: <strong>{health.storage.tts_cache_mb} MB</strong> ({health.storage.tts_cache_files} file)
+              </span>
+            </div>
+          </div>
+        ) : (
+          <p className="text-xs text-slate-400">
+            {loadingHealth ? 'Memeriksa kesehatan server...' : 'Data health belum tersedia.'}
+          </p>
+        )}
       </div>
 
       {/* API Endpoint Override */}

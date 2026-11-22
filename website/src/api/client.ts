@@ -5,6 +5,8 @@ import type {
   DeviceCommandResponse,
   DeviceListResponse,
   ExerciseItem,
+  FirmwareInfo,
+  LeaderboardEntry,
   MaterialDetail,
   MaterialListResponse,
   PersonalAccessToken,
@@ -15,6 +17,7 @@ import type {
   ProgressItem,
   ProgressSummary,
   SubmissionOut,
+  SystemHealth,
   TokenPairResponse,
   TutorResponse,
   User,
@@ -443,6 +446,25 @@ export const naraApi = {
       method: 'POST',
       body: JSON.stringify(body),
     });
+  },
+
+  // --- Gamification, OTA & System Health ---
+  async getLeaderboard(limit = 5): Promise<LeaderboardEntry[]> {
+    return apiFetch(`/api/v1/progress/leaderboard?limit=${limit}`);
+  },
+
+  async getLatestFirmware(): Promise<FirmwareInfo> {
+    return apiFetch('/api/v1/devices/firmware/latest');
+  },
+
+  async triggerDeviceOta(deviceId: string): Promise<DeviceCommandResponse> {
+    return apiFetch(`/api/v1/devices/${encodeURIComponent(deviceId)}/ota`, {
+      method: 'POST',
+    });
+  },
+
+  async getSystemHealth(): Promise<SystemHealth> {
+    return apiFetch('/api/v1/admin/health');
   },
 };
 

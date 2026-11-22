@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   BookOpen,
   CheckCircle2,
   Code2,
   Cpu,
+  DownloadCloud,
   Link2,
   Loader2,
   Mic,
@@ -16,7 +17,7 @@ import {
 } from 'lucide-react';
 import { ApiError, naraApi } from '../../api/client';
 import { OneTimeCode } from '../../components/bencho/OneTimeCode';
-import type { Device } from '../../types/nara';
+import type { Device, FirmwareInfo } from '../../types/nara';
 
 interface DevicesViewProps {
   devices: Device[];
@@ -34,7 +35,31 @@ export function DevicesView({ devices, onRefresh }: DevicesViewProps) {
   const [refreshing, setRefreshing] = useState(false);
   const [sendingKey, setSendingKey] = useState<string | null>(null);
   const [speakText, setSpeakText] = useState('');
+  const [firmware, setFirmware] = useState<FirmwareInfo | null>(null);
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+
+  useEffect(() => {
+    naraApi.getLatestFirmware().then(setFirmware).catch(() => {});
+  }, []);
+
+  async function handleOtaUpdate(deviceId: string) {
+    setSendingKey(`${deviceId}:ota`);
+    setFeedback(null);
+    try {
+      await naraApi.triggerDeviceOta(deviceId);
+      setFeedback({
+        type: 'ok',
+        text: `Perintah OTA Firmware v${firmware?.version || 'terbaru'} terkirim ke konsol ${deviceId} via MQTT.`,
+      });
+    } catch (err) {
+      setFeedback({
+        type: 'err',
+        text: err instanceof ApiError ? err.detail : 'Gagal mengirim perintah OTA update.',
+      });
+    } finally {
+      setSendingKey(null);
+    }
+  }
 
   async function handleVerifyCode(digits: string): Promise<boolean> {
     setFeedback(null);
@@ -216,6 +241,20 @@ export function DevicesView({ devices, onRefresh }: DevicesViewProps) {
                       </p>
                     </div>
                   </div>
+                  <button
+                    type="button"
+                    disabled={sendingKey === `${dev.device_id}:ota`}
+                    onClick={() => handleOtaUpdate(dev.device_id)}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-bold text-slate-700 transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 disabled:opacity-50"
+                    title={firmware?.changelog || 'Kirim perintah update firmware Over-The-Air'}
+                  >
+                    {sendingKey === `${dev.device_id}:ota` ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <DownloadCloud className="h-3.5 w-3.5" />
+                    )}
+                    OTA Update {firmware ? `(v${firmware.version})` : ''}
+                  </button>
                 </div>
 
                 {/* Remote Mode Switcher */}

@@ -19,6 +19,7 @@ from app.devices.learn import router as devices_learn_router
 from app.ai.router import router as ai_router
 from app.websocket.router import router as ws_router
 from app.coding_lab.router import router as coding_lab_router
+from app.admin.router import router as admin_router
 from app.auth.models import User  # noqa: F401
 from app.education.models import Material, UserProgress  # noqa: F401
 from app.practice.models import Question, PracticeSession, PracticeAnswer  # noqa: F401
@@ -71,6 +72,7 @@ app.include_router(devices_learn_router)
 app.include_router(ai_router)
 app.include_router(ws_router)
 app.include_router(coding_lab_router)
+app.include_router(admin_router)
 
 
 @app.get("/health")

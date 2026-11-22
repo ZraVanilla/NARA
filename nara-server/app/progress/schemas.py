@@ -24,12 +24,34 @@ class ProgressItem(BaseModel):
     updated_at: datetime
 
 
+class BadgeItem(BaseModel):
+    id: str
+    title: str
+    description: str
+    unlocked: bool
+
+
 class ProgressSummary(BaseModel):
     total_materials: int
     completed: int
     average_score: Optional[float] = None
-    by_subject: dict[str, dict]  # subject → {completed, total, avg_score}
+    by_subject: dict[str, dict]  # subject -> {completed, total, avg_score}
     streak: int = 0
+    xp: int = 0
+    level: int = 1
+    next_level_xp: int = 100
+    rank_title: str = "Pemula Koding"
+    badges: list[BadgeItem] = []
+
+
+class LeaderboardEntry(BaseModel):
+    rank: int
+    user_id: int
+    name: str
+    education_level: Optional[str] = None
+    xp: int
+    level: int
+    is_me: bool = False
 
 
 class ProgressListResponse(BaseModel):

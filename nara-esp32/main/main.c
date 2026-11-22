@@ -27,6 +27,7 @@
 #include "wifi_manager.h"
 #include "device_state.h"
 #include "nara_bootstrap.h"
+#include "ota_updater.h"
 
 static const char *TAG = "nara";
 static esp_mqtt_client_handle_t mqtt;
@@ -788,6 +789,13 @@ static void on_mqtt_event(void *args, esp_event_base_t base, int32_t event_id, v
                 if (!accepted) free(text);
                 publish_command_response(root, accepted, accepted ? "speech queued" : "speech rejected");
             }
+        } else if (cJSON_IsString(command) && strcmp(command->valuestring, "ota_update") == 0) {
+            const cJSON *p = cJSON_GetObjectItem(root, "payload");
+            const cJSON *u = p ? cJSON_GetObjectItem(p, "url") : NULL;
+            bool accepted = (u && cJSON_IsString(u) && u->valuestring[0] && wifi_ready && !provisioning)
+                ? nara_ota_start_from_url(u->valuestring)
+                : false;
+            publish_command_response(root, accepted, accepted ? "ota started" : "ota rejected");
         } else if (cJSON_IsString(command) &&
                    (strcasecmp(command->valuestring, "pair") == 0 ||
                     strcasecmp(command->valuestring, "show_pairing_code") == 0)) {

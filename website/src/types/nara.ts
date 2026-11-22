@@ -100,12 +100,71 @@ export interface ProgressItem {
   updated_at: string;
 }
 
+export interface BadgeItem {
+  id: string;
+  title: string;
+  description: string;
+  unlocked: boolean;
+}
+
 export interface ProgressSummary {
   total_materials: number;
   completed: number;
   average_score: number | null;
   by_subject: Record<string, { completed: number; total: number; avg_score?: number | null }>;
   streak: number;
+  xp?: number;
+  level?: number;
+  next_level_xp?: number;
+  rank_title?: string;
+  badges?: BadgeItem[];
+}
+
+export interface LeaderboardEntry {
+  rank: number;
+  user_id: number;
+  name: string;
+  education_level: string | null;
+  xp: number;
+  level: number;
+  is_me: boolean;
+}
+
+export interface FirmwareInfo {
+  version: string;
+  filename?: string;
+  download_url: string;
+  sha256?: string;
+  changelog?: string;
+  available?: boolean;
+}
+
+export interface SystemHealth {
+  status: string;
+  env: string;
+  checked_at: string;
+  services: {
+    database: { ok: boolean; latency_ms: number | null };
+    redis: { ok: boolean; latency_ms: number | null };
+    mqtt: { ok: boolean; host: string; port: number };
+  };
+  ai: {
+    provider: string;
+    model: string;
+    primary_key_count: number;
+    fallback_configured: boolean;
+  };
+  storage: {
+    tts_cache_files: number;
+    tts_cache_mb: number;
+  };
+  stats: {
+    users: number;
+    materials: number;
+    questions: number;
+    devices_total: number;
+    devices_online: number;
+  };
 }
 
 export interface QuestionItem {

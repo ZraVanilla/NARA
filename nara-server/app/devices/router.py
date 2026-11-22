@@ -690,3 +690,81 @@ async def list_device_commands(
         )
         for c in cmds
     ]
+
+
+@router.get("/firmware/latest")
+async def get_latest_firmware():
+    """Return latest available ESP32-S3 OTA firmware metadata."""
+    import json
+    from pathlib import Path
+    from app.core.config import settings
+
+    fw_dir = Path("/app/static/firmware") if Path("/app/static/firmware").exists() else Path("static/firmware")
+    manifest = fw_dir / "latest.json"
+    public_base = (settings.PUBLIC_API_URL or "https://nara.my.id").rstrip("/")
+
+    if manifest.exists():
+        try:
+            data = json.loads(manifest.read_text(encoding="utf-8"))
+            if "download_url" not in data and data.get("filename"):
+                data["download_url"] = f"{public_base}/static/firmware/{data['filename']}"
+            return data
+        except Exception:
+            pass
+
+    return {
+        "version": "0.1.0",
+        "filename": "nara-esp32.bin",
+        "download_url": f"{public_base}/static/firmware/nara-esp32.bin",
+        "sha256": "",
+        "changelog": "Baseline firmware v0.1.0 (ILI9488 + Voice AI + Captive Portal NVS)",
+        "available": (fw_dir / "nara-esp32.bin").exists(),
+    }
+
+
+@router.post("/{device_identifier}/ota", response_model=DeviceCommandResponse)
+async def trigger_device_ota(
+    device_identifier: str,
+    session: AsyncSession = Depends(get_session),
+    current_user: User = Depends(get_current_user_dependency),
+):
+    """Trigger Over-The-Air (OTA) firmware update command to an owned NARA console via MQTT."""
+    device = await _get_owned_device(session, device_identifier, current_user.id)
+    fw = await get_latest_firmware()
+
+    payload = {
+        "version": fw.get("version", "0.1.0"),
+        "url": fw.get("download_url", ""),
+        "sha256": fw.get("sha256", ""),
+    }
+
+    cmd = DeviceCommand(
+        device_id=device.id,
+        command="ota_update",
+        payload=payload,
+        status="pending",
+    )
+    session.add(cmd)
+    await session.flush()
+    await session.refresh(cmd)
+
+    success = await mqtt_service.publish(
+        device.device_id,
+        "ota_update",
+        payload,
+        command_id=cmd.id,
+    )
+    cmd.status = "sent" if success else "failed"
+    session.add(cmd)
+    await session.flush()
+    await session.refresh(cmd)
+
+    return DeviceCommandResponse(
+        id=cmd.id,
+        device_id=cmd.device_id,
+        command=cmd.command,
+        payload=cmd.payload,
+        status=cmd.status,
+        created_at=cmd.created_at,
+    )
+
