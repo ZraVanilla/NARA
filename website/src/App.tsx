@@ -1,14 +1,15 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { clearTokens, getAccessToken, naraApi } from './api/client';
 import {
   type StripPhase,
   VerticalStripsTransition,
 } from './components/ui/VerticalStripsTransition';
-import { AuthPage } from './pages/AuthPage';
-import { DashboardLayout } from './pages/DashboardLayout';
 import { LandingPage } from './pages/LandingPage';
 import type { User } from './types/nara';
+
+const AuthPage = lazy(() => import('./pages/AuthPage').then((module) => ({ default: module.AuthPage })));
+const DashboardLayout = lazy(() => import('./pages/DashboardLayout').then((module) => ({ default: module.DashboardLayout })));
 
 type AppRoute = 'landing' | 'auth' | 'dashboard';
 
@@ -116,16 +117,16 @@ export function App() {
     transitionTo('landing', () => setUser(null));
   }
 
-  if (booting) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50">
+  const loadingPage = (
+      <div role="status" aria-label="Memuat NARA" className="flex min-h-screen items-center justify-center bg-[#08132c]">
         <div className="flex flex-col items-center gap-3">
-          <img src="/nara-logo-blue.png" alt="NARA" className="h-8 w-auto" />
+          <img src="/nara-logo-white.png" alt="" className="h-8 w-auto" />
           <Loader2 className="h-5 w-5 animate-spin text-blue-600" />
         </div>
       </div>
-    );
-  }
+  );
+
+  if (booting) return loadingPage;
 
   let page: React.ReactNode;
   if (route === 'dashboard') {
@@ -163,7 +164,7 @@ export function App() {
 
   return (
     <>
-      {page}
+      <Suspense fallback={loadingPage}>{page}</Suspense>
       <VerticalStripsTransition phase={stripPhase} strips={7} />
     </>
   );

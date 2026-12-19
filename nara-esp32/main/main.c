@@ -9,6 +9,7 @@
 #include "esp_http_server.h"
 #include "esp_log.h"
 #include "esp_netif.h"
+#include "esp_ota_ops.h"
 #include "esp_system.h"
 #include "esp_timer.h"
 #include "esp_wifi.h"
@@ -43,6 +44,7 @@ static bool voice_busy = false;
 
 static void start_normal_mode(void);
 static void exit_provisioning_task(void *arg);
+static void speak_flow_task(void *arg);
 static bool start_mqtt(void);
 static void enter_mode(int new_mode);
 static void voice_flow_task(void *arg);
@@ -526,7 +528,6 @@ bool on_mode_selected(int mode_idx) {
     } else {
         if (__atomic_exchange_n(&learning_busy, true, __ATOMIC_ACQ_REL)) return false;
         if (mode_idx == UI_MODE_VOICE) enter_mode(0);
-        else ui_pairing_set_status("Connected", "Connected");
         __atomic_store_n(&learning_busy, false, __ATOMIC_RELEASE);
     }
     return true;
@@ -545,6 +546,15 @@ void on_belajar_select(int material_index) {
 void on_belajar_retry(void) {
     start_guarded_task(learn_ui_task, "material_retry", 6144,
                        (void *)(intptr_t)UI_MODE_BELAJAR, &learning_busy);
+}
+
+void on_belajar_speak(const char *page_text) {
+    if (!page_text || !page_text[0]) return;
+    char *copy = strdup(page_text);
+    if (!copy) return;
+    if (!start_guarded_task(speak_flow_task, "belajar_speak", 8192, copy, &voice_busy)) {
+        free(copy);
+    }
 }
 
 void on_latihan_answer(int option_index) {
@@ -623,17 +633,67 @@ void on_voice_action(bool vision) {
     }
 }
 
+static void ota_trigger_task(void *arg) {
+    (void)arg;
+    char url[192];
+    snprintf(url, sizeof(url), "%s/static/firmware/nara-esp32.bin", NARA_API_URL);
+    if (nara_ui_active() && nara_ui_lock()) {
+        ui_companion_show_speak("UPDATE FIRMWARE OTA", "Mengunduh firmware terbaru via Wi-Fi...");
+        nara_ui_unlock();
+    }
+    if (!nara_ota_start_from_url(url)) {
+        if (nara_ui_active() && nara_ui_lock()) {
+            ui_companion_show_speak("OTA INFO", "Firmware sudah terbaru atau server OTA belum tersedia.");
+            nara_ui_unlock();
+        }
+    }
+    vTaskDelete(NULL);
+}
+
 void on_setting_action(int action) {
     if (action == 0) {
         publish_status("online");
     } else if (action == 1) {
         if (mqtt) esp_mqtt_client_reconnect(mqtt);
         if (!wifi_ready && !provisioning) esp_wifi_connect();
+    } else if (action == 2) {
+        if (wifi_ready && !provisioning) {
+            xTaskCreate(ota_trigger_task, "ota_btn", 8192, NULL, 4, NULL);
+        }
+    } else if (action == 3) {
+        if (!provisioning) {
+            esp_wifi_stop();
+            start_access_point();
+        }
     }
 }
 
 void on_setting_volume_changed(int volume) {
     voice_api_set_volume(volume);
+}
+
+void on_setting_brightness_changed(int brightness) {
+    nara_hardware_set_brightness(brightness);
+}
+
+void on_belajar_ask_ai(const char *chapter_title, const char *page_text) {
+    (void)chapter_title;
+    if (page_text && page_text[0]) on_belajar_speak(page_text);
+}
+
+void on_belajar_complete(int material_index) {
+    ui_belajar_mark_completed(material_index, true);
+    ui_profile_unlock_badge(3, "Modul KKA Selesai! +25 XP");
+    publish_status("online");
+}
+
+void on_latihan_blitz_toggle(bool start) {
+    if (start) {
+        nara_learn_ui_latihan();
+        ui_island_toast("Blitz 60s Dimulai!");
+    } else {
+        ui_latihan_set_blitz_hud(false, 0, 0, 0, 0);
+    }
 }
 
 static void beep_task(void *arg) {
@@ -720,13 +780,11 @@ static void on_mqtt_event(void *args, esp_event_base_t base, int32_t event_id, v
         mqtt_ready = true;
         char topic[128]; snprintf(topic, sizeof(topic), "nara/device/%s/command", NARA_DEVICE_ID);
         esp_mqtt_client_subscribe(mqtt, topic, 1); publish_status("online");
-        nara_ui_set_pairing_status("Connected", "Connected");
         if (nara_ui_lock()) { ui_home_set_status(wifi_ready, true); nara_ui_unlock(); }
         ESP_LOGI(TAG, "MQTT terhubung ke broker");
     } else if (event_id == MQTT_EVENT_DISCONNECTED || event_id == MQTT_EVENT_ERROR) {
         mqtt_ready = false;
         if (!nara_ui_active()) nara_display_status("NARA", "MQTT OFFLINE", "RECONNECT");
-        else nara_ui_set_pairing_status("Connected", "MQTT Offline");
         if (nara_ui_lock()) { ui_home_set_status(wifi_ready, false); nara_ui_unlock(); }
         ESP_LOGW(TAG, "MQTT terputus, akan coba lagi");
     } else if (event_id == MQTT_EVENT_DATA) {
@@ -828,71 +886,90 @@ static void enter_mode(int new_mode) {
 
 static void voice_flow_task(void *arg) {
     bool vision = (intptr_t)arg == 2;
-    if (nara_ui_lock()) { ui_voice_set_state(UI_VOICE_LISTENING); nara_ui_unlock(); }
-    uint8_t *wav = NULL; size_t wav_len = 0;
-    if (!voice_api_record(7, &wav, &wav_len)) {
-        if (nara_ui_lock()) {
-            ui_voice_show_error("Mic tidak terdeteksi. Cek INMP441 lalu coba lagi.");
-            nara_ui_unlock();
-        }
-        vTaskDelay(pdMS_TO_TICKS(2000));
-        __atomic_store_n(&voice_busy, false, __ATOMIC_RELEASE);
-        vTaskDelete(NULL);
-        return;
-    }
+    const int max_turns = vision ? 1 : 3;
 
-    char *image_b64 = NULL;
-    if (vision) {
-        if (nara_ui_lock()) { ui_voice_set_state(UI_VOICE_CAPTURING); nara_ui_unlock(); }
-        image_b64 = camera_api_capture_preview_b64();
-        camera_api_stop_preview();
-        if (!image_b64) {
+    for (int turn = 0; turn < max_turns; ++turn) {
+        if (turn > 0 && ui_get_active_screen() != UI_SCREEN_VOICE) break;
+
+        if (nara_ui_lock()) { ui_voice_set_state(UI_VOICE_LISTENING); nara_ui_unlock(); }
+        voice_api_play_chime(true);
+
+        uint8_t *wav = NULL; size_t wav_len = 0;
+        if (!voice_api_record(10, &wav, &wav_len)) {
+            if (turn == 0 && nara_ui_lock()) {
+                ui_voice_show_error("Mic tidak terdeteksi. Cek INMP441 lalu coba lagi.");
+                nara_ui_unlock();
+                vTaskDelay(pdMS_TO_TICKS(2000));
+            }
+            break;
+        }
+
+        // Pada giliran lanjutan (follow-up), bila siswa diam saja -> akhiri sesi dengan halus
+        if (turn > 0 && !voice_api_last_had_speech()) {
             free(wav);
+            break;
+        }
+        voice_api_play_chime(false);
+
+        char *image_b64 = NULL;
+        if (vision) {
+            if (nara_ui_lock()) { ui_voice_set_state(UI_VOICE_CAPTURING); nara_ui_unlock(); }
+            image_b64 = camera_api_capture_preview_b64();
+            camera_api_stop_preview();
+            if (!image_b64) {
+                free(wav);
+                if (nara_ui_lock()) {
+                    ui_voice_show_error("Kamera tidak tersedia. Pilih Voice atau periksa OV2640.");
+                    nara_ui_unlock();
+                }
+                break;
+            }
+            ESP_LOGI(TAG, "Foto %d char base64 utk vision", (int)strlen(image_b64));
+        }
+        if (nara_ui_lock()) { ui_voice_set_state(UI_VOICE_ANSWERING); nara_ui_unlock(); }
+
+        char *transcript = NULL; char *reply = NULL; int16_t *pcm = NULL; size_t pcm_len = 0;
+        int vmode = ui_voice_get_mode();
+        const char *vmode_str = (vmode == 1) ? "soal" : (vmode == 2) ? "komponen" : "general";
+        bool ok = vision
+            ? voice_api_ask_vision_mode(wav, wav_len, image_b64, vmode_str,
+                                        &transcript, &reply, &pcm, &pcm_len)
+            : voice_api_ask(wav, wav_len, &transcript, &reply, &pcm, &pcm_len);
+        free(image_b64);
+        free(wav);
+        if (!ok) {
             if (nara_ui_lock()) {
-                ui_voice_show_error("Kamera tidak tersedia. Pilih Voice atau periksa OV2640.");
+                ui_voice_show_error(vision ? "Vision gagal diproses server." : "Voice AI gagal diproses server.");
                 nara_ui_unlock();
             }
-            __atomic_store_n(&voice_busy, false, __ATOMIC_RELEASE);
-            vTaskDelete(NULL);
-            return;
+            free(transcript);
+            free(reply);
+            free(pcm);
+            vTaskDelay(pdMS_TO_TICKS(1500));
+            break;
         }
-        ESP_LOGI(TAG, "Foto %d char base64 utk vision", (int)strlen(image_b64));
-    }
-    if (nara_ui_lock()) { ui_voice_set_state(UI_VOICE_ANSWERING); nara_ui_unlock(); }
+        ESP_LOGI(TAG, "AI: %s", reply);
 
-    char *transcript = NULL; char *reply = NULL; int16_t *pcm = NULL; size_t pcm_len = 0;
-    int vmode = ui_voice_get_mode();
-    const char *vmode_str = (vmode == 1) ? "soal" : (vmode == 2) ? "komponen" : "general";
-    bool ok = vision
-        ? voice_api_ask_vision_mode(wav, wav_len, image_b64, vmode_str,
-                                    &transcript, &reply, &pcm, &pcm_len)
-        : voice_api_ask(wav, wav_len, &transcript, &reply, &pcm, &pcm_len);
-    free(image_b64);
-    free(wav);
-    if (!ok) {
+        // Tampilkan teks jawaban lebih dulu supaya siswa bisa baca sambil mendengar suara NARA
         if (nara_ui_lock()) {
-            ui_voice_show_error(vision ? "Vision gagal diproses server." : "Voice AI gagal diproses server.");
+            ui_voice_set_answer(transcript, reply);
+            if (pcm && pcm_len) ui_voice_set_state(UI_VOICE_PLAYING);
             nara_ui_unlock();
         }
-        free(transcript);
-        free(reply);
-        free(pcm);
-        vTaskDelay(pdMS_TO_TICKS(1500));
-        __atomic_store_n(&voice_busy, false, __ATOMIC_RELEASE);
-        vTaskDelete(NULL);
-        return;
+        if (pcm && pcm_len) {
+            voice_api_play_pcm(pcm, pcm_len);
+        }
+        bool had_transcript = (transcript && transcript[0] != '\0');
+        free(pcm); free(reply); free(transcript);
+
+        if (vision || !had_transcript) break;
+        vTaskDelay(pdMS_TO_TICKS(350));
     }
-    ESP_LOGI(TAG, "AI: %s", reply);
-    if (pcm && pcm_len) {
-        if (nara_ui_lock()) { ui_voice_set_state(UI_VOICE_PLAYING); nara_ui_unlock(); }
-        voice_api_play_pcm(pcm, pcm_len);
-    }
+
     if (nara_ui_lock()) {
-        ui_voice_set_answer(transcript, reply);
         ui_voice_set_state(UI_VOICE_IDLE);
         nara_ui_unlock();
     }
-    free(pcm); free(reply); free(transcript);
     __atomic_store_n(&voice_busy, false, __ATOMIC_RELEASE);
     vTaskDelete(NULL);
 }
@@ -983,7 +1060,6 @@ static void start_normal_mode(void) {
         if (!boot_info.paired && boot_info.pairing_code[0]) {
             nara_state_set(NARA_STATE_ACTIVATING);
             nara_ui_set_pairing_code(boot_info.pairing_code);
-            nara_ui_set_pairing_status("Terhubung", "Menunggu Pair");
             nara_ui_show_pairing();
             ESP_LOGI(TAG, "Perangkat belum di-pair, kode aktivasi: %s", boot_info.pairing_code);
         } else {
@@ -1060,6 +1136,7 @@ void app_main(void) {
     }
     if (!gamepad_init()) ESP_LOGW(TAG, "gamepad tidak aktif");
     nara_learn_init();
+    esp_ota_mark_app_valid_cancel_rollback();
     // Beri waktu 4 detik agar animasi intro / splash NARA tampil penuh sebelum masuk Wi-Fi/Home
     vTaskDelay(pdMS_TO_TICKS(4000));
     wifi_init_config_t wifi_cfg = WIFI_INIT_CONFIG_DEFAULT(); ESP_ERROR_CHECK(esp_wifi_init(&wifi_cfg));

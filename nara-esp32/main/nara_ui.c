@@ -52,12 +52,6 @@ void nara_ui_set_pairing_code(const char *code) {
     nara_ui_unlock();
 }
 
-void nara_ui_set_pairing_status(const char *wifi, const char *mqtt) {
-    if (!nara_ui_lock()) return;
-    ui_pairing_set_status(wifi, mqtt);
-    nara_ui_unlock();
-}
-
 void nara_ui_show_wifi_connecting(const char *ssid, const char *status_text) {
     if (!nara_ui_lock()) return;
     ui_wifi_set_connecting(ssid, status_text);

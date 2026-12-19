@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   Camera,
+  History,
   Loader2,
   MessageSquarePlus,
   Mic,
   MicOff,
+  PhoneCall,
+  PhoneOff,
   Send,
-  Sparkles,
   Volume2,
 } from 'lucide-react';
 import { ApiError, naraApi } from '../../api/client';
@@ -31,14 +33,45 @@ export function TutorView({ user, prefillPrompt, onClearPrefill }: TutorViewProp
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
+  const [historyOpen, setHistoryOpen] = useState(false);
 
-  // Voice & TTS
+  // Voice & TTS + Hands-Free Voice Companion
   const [voices, setVoices] = useState<VoiceOption[]>([]);
   const [selectedVoice, setSelectedVoice] = useState('kore');
   const [listening, setListening] = useState(false);
   const [speakingIdx, setSpeakingIdx] = useState<number | null>(null);
+  const [voiceBuddy, setVoiceBuddy] = useState(false);
+  const [buddyStatus, setBuddyStatus] = useState<'idle' | 'listening' | 'thinking' | 'speaking'>('idle');
+  const voiceBuddyRef = useRef(false);
+  const recRef = useRef<any>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const bottomRef = useRef<HTMLDivElement | null>(null);
+  const logRef = useRef<HTMLDivElement | null>(null);
+
+  function stopVoiceBuddy() {
+    voiceBuddyRef.current = false;
+    setVoiceBuddy(false);
+    setBuddyStatus('idle');
+    setListening(false);
+    try {
+      recRef.current?.stop?.();
+    } catch {
+      /* ignore */
+    }
+    recRef.current = null;
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current = null;
+    }
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
+    setSpeakingIdx(null);
+  }
+
+  useEffect(() => {
+    return () => stopVoiceBuddy();
+  }, []);
 
   useEffect(() => {
     naraApi
@@ -62,7 +95,8 @@ export function TutorView({ user, prefillPrompt, onClearPrefill }: TutorViewProp
   }, [prefillPrompt, onClearPrefill]);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+    const log = logRef.current;
+    if (log) log.scrollTo({ top: log.scrollHeight, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
   }, [messages, sending]);
 
   async function openConversation(id: number) {
@@ -71,6 +105,7 @@ export function TutorView({ user, prefillPrompt, onClearPrefill }: TutorViewProp
       const detail = await naraApi.getConversation(id);
       setActiveConvId(id);
       setMessages(detail.messages || []);
+      setHistoryOpen(false);
     } catch (err) {
       setError(err instanceof ApiError ? err.detail : 'Gagal memuat riwayat percakapan.');
     }
@@ -82,12 +117,94 @@ export function TutorView({ user, prefillPrompt, onClearPrefill }: TutorViewProp
     setError('');
   }
 
-  async function handleSend(textToSend?: string) {
+  async function playReplyAudio(text: string): Promise<void> {
+    try {
+      const blob = await naraApi.textToSpeech(text, selectedVoice);
+      const url = URL.createObjectURL(blob);
+      await new Promise<void>((resolve) => {
+        const audio = new Audio(url);
+        audioRef.current = audio;
+        const done = () => {
+          URL.revokeObjectURL(url);
+          if (audioRef.current === audio) audioRef.current = null;
+          resolve();
+        };
+        audio.onended = done;
+        audio.onerror = done;
+        audio.play().catch(done);
+      });
+    } catch {
+      if ('speechSynthesis' in window) {
+        await new Promise<void>((resolve) => {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = 'id-ID';
+          utter.onend = () => resolve();
+          utter.onerror = () => resolve();
+          window.speechSynthesis.speak(utter);
+        });
+      }
+    }
+  }
+
+  function listenNextBuddyTurn() {
+    if (!voiceBuddyRef.current) return;
+    const SR =
+      (window as unknown as { SpeechRecognition?: new () => any; webkitSpeechRecognition?: new () => any })
+        .SpeechRecognition ||
+      (window as unknown as { webkitSpeechRecognition?: new () => any }).webkitSpeechRecognition;
+    if (!SR) {
+      setError('Browser ini belum mendukung mode Teman Ngobrol (Web Speech API).');
+      stopVoiceBuddy();
+      return;
+    }
+    const rec = new SR();
+    recRef.current = rec;
+    rec.lang = 'id-ID';
+    rec.interimResults = false;
+    rec.onstart = () => {
+      setListening(true);
+      setBuddyStatus('listening');
+    };
+    rec.onend = () => {
+      setListening(false);
+    };
+    rec.onerror = (ev: { error?: string }) => {
+      setListening(false);
+      if (ev?.error === 'not-allowed' || ev?.error === 'service-not-allowed') {
+        setError('Izin mikrofon ditolak. Aktifkan izin mic di browser untuk mode Teman Ngobrol.');
+        stopVoiceBuddy();
+      } else if (voiceBuddyRef.current) {
+        setBuddyStatus('idle');
+      }
+    };
+    rec.onresult = (ev: { results?: ArrayLike<ArrayLike<{ transcript: string }>> }) => {
+      const transcript = ev.results?.[0]?.[0]?.transcript?.trim();
+      if (transcript && voiceBuddyRef.current) {
+        void handleSend(transcript, true);
+      }
+    };
+    rec.start();
+  }
+
+  function toggleVoiceBuddy() {
+    if (voiceBuddyRef.current) {
+      stopVoiceBuddy();
+      return;
+    }
+    setError('');
+    voiceBuddyRef.current = true;
+    setVoiceBuddy(true);
+    listenNextBuddyTurn();
+  }
+
+  async function handleSend(textToSend?: string, fromVoiceBuddy = false) {
     const text = (textToSend ?? input).trim();
     if (!text || sending) return;
     setError('');
     setSending(true);
     setInput('');
+    if (fromVoiceBuddy) setBuddyStatus('thinking');
 
     setMessages((prev) => [...prev, { role: 'user', content: text }]);
 
@@ -109,8 +226,19 @@ export function TutorView({ user, prefillPrompt, onClearPrefill }: TutorViewProp
 
       const reply = await naraApi.sendTutorMessage(convId, text);
       setMessages((prev) => [...prev, { role: 'assistant', content: reply.content }]);
+
+      if (fromVoiceBuddy && voiceBuddyRef.current) {
+        setBuddyStatus('speaking');
+        await playReplyAudio(reply.content);
+        if (voiceBuddyRef.current) {
+          window.setTimeout(() => {
+            if (voiceBuddyRef.current) listenNextBuddyTurn();
+          }, 350);
+        }
+      }
     } catch (err) {
       setError(err instanceof ApiError ? err.detail : 'Gagal menghubungi AI Tutor.');
+      if (fromVoiceBuddy) setBuddyStatus('idle');
     } finally {
       setSending(false);
     }
@@ -202,206 +330,69 @@ export function TutorView({ user, prefillPrompt, onClearPrefill }: TutorViewProp
     }
   }
 
+  const voiceLabels = {
+    idle: 'Siap. Ketuk Bicara lagi untuk melanjutkan.',
+    listening: 'Mendengarkan. Silakan bicara.',
+    thinking: 'NARA sedang menyiapkan jawaban.',
+    speaking: 'NARA sedang berbicara.',
+  };
+
   return (
-    <div className="grid h-[calc(100vh-8.5rem)] min-h-[540px] gap-4 lg:grid-cols-12">
-      {/* Left: Conversation History */}
-      <div className="hidden flex-col rounded-3xl border border-slate-200 bg-white p-4 shadow-sm lg:col-span-3 lg:flex">
-        <button
-          type="button"
-          onClick={startNewChat}
-          className="mb-3 flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 py-2.5 text-xs font-bold text-white transition hover:bg-blue-700"
-        >
-          <MessageSquarePlus className="h-4 w-4" />
-          Obrolan Baru
-        </button>
-
-        <div className="flex-1 space-y-1.5 overflow-y-auto">
-          {conversations.length === 0 ? (
-            <p className="py-8 text-center text-xs text-slate-400">Belum ada riwayat chat.</p>
-          ) : (
-            conversations.map((c) => (
-              <button
-                key={c.id}
-                type="button"
-                onClick={() => openConversation(c.id)}
-                className={`w-full truncate rounded-xl px-3 py-2.5 text-left text-xs font-semibold transition ${
-                  activeConvId === c.id
-                    ? 'bg-blue-50 text-blue-700'
-                    : 'text-slate-600 hover:bg-slate-50'
-                }`}
-              >
-                {c.title || `Percakapan #${c.id}`}
-              </button>
-            ))
-          )}
-        </div>
-
-        {voices.length > 0 && (
-          <div className="mt-3 border-t border-slate-100 pt-3">
-            <label className="mb-1 block text-[11px] font-bold text-slate-500">Suara AI (TTS)</label>
-            <select
-              value={selectedVoice}
-              onChange={(e) => setSelectedVoice(e.target.value)}
-              className="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs outline-none"
-            >
-              {voices.map((v) => (
-                <option key={v.id} value={v.id}>
-                  {v.name} {v.provider ? `(${v.provider})` : ''}
-                </option>
-              ))}
-            </select>
-          </div>
-        )}
+    <div className="dash-tutor-layout">
+      <div className="dash-tutor-mobile-tools">
+        <button type="button" className="dash-secondary" aria-controls="tutor-history" aria-expanded={historyOpen} onClick={() => setHistoryOpen((open) => !open)}><History size={16} aria-hidden="true" /> Riwayat</button>
+        <button type="button" className="dash-secondary" onClick={() => { startNewChat(); setHistoryOpen(false); }}><MessageSquarePlus size={16} aria-hidden="true" /> Obrolan baru</button>
       </div>
-
-      {/* Right: Chat Window */}
-      <div className="flex flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm lg:col-span-9">
-        <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3.5">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
-              <Sparkles className="h-5 w-5" />
-            </div>
-            <div>
-              <h2 className="text-sm font-extrabold text-slate-900">NARA AI Tutor</h2>
-              <p className="text-[11px] text-slate-500">
-                Chat, Voice bahasa Indonesia, &amp; Vision untuk level {user.education_level || 'SD'}
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={startNewChat}
-            className="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-50 lg:hidden"
-          >
-            Chat Baru
-          </button>
+      <aside className="dash-paper dash-tutor-history" id="tutor-history" data-open={historyOpen} aria-labelledby="tutor-history-title">
+        <div><h2 id="tutor-history-title">Percakapan</h2>
+          <button type="button" className="dash-secondary dash-tutor-new" onClick={startNewChat}><MessageSquarePlus size={17} aria-hidden="true" /> Obrolan baru</button>
         </div>
-
-        {error && (
-          <div className="mx-5 mt-3 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-medium text-rose-700">
-            {error}
-          </div>
-        )}
-
-        <div className="flex-1 space-y-4 overflow-y-auto p-5">
-          {messages.length === 0 ? (
-            <div className="flex h-full flex-col items-center justify-center text-center">
-              <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
-                <Sparkles className="h-6 w-6" />
-              </div>
-              <h3 className="text-base font-extrabold text-slate-900">
-                Mau tanya materi apa hari ini?
-              </h3>
-              <p className="mt-1 max-w-md text-xs text-slate-500">
-                Ketik pertanyaan, gunakan tombol mikrofon untuk bicara langsung, atau unggah foto soal.
-              </p>
-              <div className="mt-5 flex flex-wrap justify-center gap-2">
-                {QUICK_PROMPTS.map((p) => (
-                  <button
-                    key={p}
-                    type="button"
-                    onClick={() => handleSend(p)}
-                    className="rounded-full border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700"
-                  >
-                    {p}
-                  </button>
-                ))}
-              </div>
-            </div>
-          ) : (
-            messages.map((m, idx) => (
-              <div
-                key={idx}
-                className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}
-              >
-                <div
-                  className={`max-w-[82%] rounded-2xl px-4 py-3 text-sm leading-relaxed ${
-                    m.role === 'user'
-                      ? 'bg-blue-600 text-white'
-                      : 'border border-slate-200 bg-slate-50 text-slate-800'
-                  }`}
-                >
-                  <div className="whitespace-pre-wrap">{m.content}</div>
-                  {m.role === 'assistant' && (
-                    <button
-                      type="button"
-                      onClick={() => handleSpeak(m.content, idx)}
-                      className="mt-2 inline-flex items-center gap-1 rounded-lg bg-white px-2 py-1 text-[11px] font-bold text-slate-600 shadow-xs hover:text-blue-600"
-                    >
-                      <Volume2 className={`h-3.5 w-3.5 ${speakingIdx === idx ? 'animate-pulse text-blue-600' : ''}`} />
-                      {speakingIdx === idx ? 'Memutar...' : 'Dengarkan'}
-                    </button>
-                  )}
-                </div>
-              </div>
-            ))
-          )}
-
-          {sending && (
-            <div className="flex justify-start">
-              <div className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs font-semibold text-slate-500">
-                <Loader2 className="h-3.5 w-3.5 animate-spin text-blue-600" />
-                NARA sedang berpikir...
-              </div>
-            </div>
-          )}
-          <div ref={bottomRef} />
+        <div className="dash-chat-list">
+          {conversations.length ? conversations.map((conversation) => <button key={conversation.id} type="button" aria-current={activeConvId === conversation.id ? 'true' : undefined} onClick={() => openConversation(conversation.id)}>{conversation.title || `Percakapan #${conversation.id}`}</button>) : <p>Belum ada percakapan.</p>}
         </div>
+        {voices.length > 0 && <label className="dash-voice-select">Suara NARA
+          <select value={selectedVoice} onChange={(event) => setSelectedVoice(event.target.value)}>
+            {voices.map((voice) => <option key={voice.id} value={voice.id}>{voice.name}{voice.provider ? ` (${voice.provider})` : ''}</option>)}
+          </select>
+        </label>}
+      </aside>
 
-        {/* Input Composer */}
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            handleSend();
-          }}
-          className="flex items-center gap-2 border-t border-slate-100 bg-slate-50/60 p-3.5"
-        >
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/*"
-            onChange={handleVisionUpload}
-            className="hidden"
-          />
-          <button
-            type="button"
-            title="Unggah foto soal / rangkaian"
-            onClick={() => fileInputRef.current?.click()}
-            className="rounded-xl border border-slate-200 bg-white p-2.5 text-slate-600 transition hover:border-blue-300 hover:text-blue-600"
-          >
-            <Camera className="h-4 w-4" />
+      <section className="dash-chat" aria-labelledby="tutor-title">
+        <header className="dash-chat-header">
+          <img src="/nara-mascot-v2.webp" alt="" width="650" height="650" />
+          <div><h1 id="tutor-title">Tutor AI NARA</h1><p>Tanya lewat teks, suara, atau foto.</p></div>
+          <button type="button" className="dash-secondary" aria-pressed={voiceBuddy} onClick={toggleVoiceBuddy}>
+            {voiceBuddy ? <PhoneOff size={16} aria-hidden="true" /> : <PhoneCall size={16} aria-hidden="true" />} {voiceBuddy ? 'Hentikan obrolan' : 'Teman Ngobrol'}
           </button>
-          <button
-            type="button"
-            title="Bicara dengan mikrofon"
-            onClick={handleVoiceInput}
-            className={`rounded-xl border p-2.5 transition ${
-              listening
-                ? 'border-rose-500 bg-rose-50 text-rose-600 animate-pulse'
-                : 'border-slate-200 bg-white text-slate-600 hover:border-blue-300 hover:text-blue-600'
-            }`}
-          >
-            {listening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
-          </button>
-
-          <input
-            type="text"
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            placeholder="Tulis pertanyaanmu untuk NARA AI Tutor..."
-            className="flex-1 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-blue-500"
-          />
-
-          <button
-            type="submit"
-            disabled={!input.trim() || sending}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-blue-700 disabled:opacity-50"
-          >
-            <Send className="h-4 w-4" />
-            Kirim
-          </button>
+        </header>
+        {voiceBuddy && <div className="dash-chat-voice">
+          <span role="status">{voiceLabels[buddyStatus]}</span>
+          {buddyStatus === 'idle' && <button type="button" className="dash-secondary" onClick={listenNextBuddyTurn}>Bicara lagi</button>}
+        </div>}
+        {error && <p className="dash-notice-error dash-chat-error" role="alert">{error}</p>}
+        <div className="dash-chat-log" role="log" aria-label="Pesan Tutor AI" ref={logRef}>
+          {messages.length === 0 && <div className="dash-chat-empty">
+            <h2>Mau belajar apa hari ini?</h2>
+            <div className="dash-chat-prompts">
+              {QUICK_PROMPTS.map((prompt) => <button key={prompt} type="button" className="dash-secondary" disabled={sending} onClick={() => handleSend(prompt)}>{prompt}</button>)}
+            </div>
+          </div>}
+          {messages.map((message, index) => <div key={index} className="dash-chat-message" data-role={message.role}>
+            <div>{message.content}</div>
+            {message.role === 'assistant' && <button type="button" className="dash-text-action" onClick={() => handleSpeak(message.content, index)}><Volume2 size={16} aria-hidden="true" /> {speakingIdx === index ? 'Memutar…' : 'Dengarkan'}</button>}
+          </div>)}
+          {sending && <p className="dash-chat-pending" role="status"><Loader2 size={16} className="motion-safe:animate-spin" aria-hidden="true" /> NARA sedang menyiapkan jawaban…</p>}
+        </div>
+        <form className="dash-chat-form" onSubmit={(event) => { event.preventDefault(); handleSend(); }}>
+          <input ref={fileInputRef} type="file" accept="image/*" onChange={handleVisionUpload} hidden />
+          <div className="dash-action-row dash-chat-input-tools">
+            <button type="button" className="dash-secondary" aria-label="Unggah foto soal atau rangkaian" onClick={() => fileInputRef.current?.click()}><Camera size={18} aria-hidden="true" /></button>
+            <button type="button" className="dash-secondary" aria-label="Bicara dengan mikrofon" aria-pressed={listening} onClick={handleVoiceInput}>{listening ? <MicOff size={18} aria-hidden="true" /> : <Mic size={18} aria-hidden="true" />}</button>
+          </div>
+          <input className="dash-answer-input" type="text" aria-label="Pertanyaan untuk Tutor AI" value={input} onChange={(event) => setInput(event.target.value)} placeholder="Tulis pertanyaanmu…" />
+          <button type="submit" className="dash-primary" disabled={!input.trim() || sending}><Send size={16} aria-hidden="true" /> Kirim</button>
         </form>
-      </div>
+      </section>
     </div>
   );
 }

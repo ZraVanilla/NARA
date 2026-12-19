@@ -328,6 +328,21 @@ async def check_practice_answer(
 
     is_correct = data.answer.strip().lower() == question.correct_answer.strip().lower()
 
+    from app.devices.companion import build_reaction_text, speak_to_user_devices
+    await speak_to_user_devices(
+        session,
+        current_user.id,
+        build_reaction_text(
+            "study_correct" if is_correct else "study_wrong",
+            user_name=current_user.name,
+            detail=(
+                None
+                if is_correct
+                else f"Jawaban yang benar adalah {question.correct_answer}. {question.explanation or ''}"
+            ),
+        ),
+    )
+
     return AnswerCheckResult(
         is_correct=is_correct,
         correct_answer=question.correct_answer,

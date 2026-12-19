@@ -71,6 +71,13 @@ async def login(data: UserLogin, session: AsyncSession = Depends(get_session)):
         raise HTTPException(status_code=403, detail="Account is disabled")
 
     tokens = await create_session(user.id, user.role.value)
+    from app.devices.companion import build_reaction_text, speak_to_user_devices
+    await speak_to_user_devices(
+        session,
+        user.id,
+        build_reaction_text("login_greeting", user_name=user.name),
+        cooldown_sec=30.0,
+    )
     return TokenPairResponse(
         access_token=tokens["access_token"],
         refresh_token=tokens["refresh_token"],
@@ -113,6 +120,13 @@ async def google_login(data: GoogleLoginRequest, session: AsyncSession = Depends
         raise HTTPException(status_code=403, detail="Account is disabled")
 
     tokens = await create_session(user.id, user.role.value)
+    from app.devices.companion import build_reaction_text, speak_to_user_devices
+    await speak_to_user_devices(
+        session,
+        user.id,
+        build_reaction_text("login_greeting", user_name=user.name),
+        cooldown_sec=30.0,
+    )
     return TokenPairResponse(
         access_token=tokens["access_token"],
         refresh_token=tokens["refresh_token"],

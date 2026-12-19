@@ -10,7 +10,7 @@ from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth.dependencies import get_current_user_dependency
-from app.auth.models import User
+from app.auth.models import User, UserRole
 from app.core.config import settings
 from app.core.database import get_session
 from app.core.redis import get_redis
@@ -85,29 +85,36 @@ async def get_system_health(
         tts_size_mb = round(total_bytes / (1024 * 1024), 2)
 
     overall = "healthy" if (db_ok and mqtt_connected) else ("degraded" if db_ok else "down")
+    is_admin = current_user.role == UserRole.ADMIN
 
     return {
         "status": overall,
-        "env": settings.APP_ENV,
+        "env": settings.APP_ENV if is_admin else "production",
         "checked_at": datetime.now(timezone.utc).isoformat(),
         "services": {
             "database": {"ok": db_ok, "latency_ms": db_latency_ms},
             "redis": {"ok": redis_ok, "latency_ms": redis_latency_ms},
             "mqtt": {
                 "ok": mqtt_connected,
-                "host": settings.MQTT_HOST,
-                "port": settings.MQTT_PORT,
+                "host": settings.MQTT_HOST if is_admin else "broker",
+                "port": settings.MQTT_PORT if is_admin else 1883,
             },
         },
         "ai": {
             "provider": settings.AI_PROVIDER,
             "model": settings.AI_MODEL,
-            "primary_key_count": len(primary_keys),
+            "primary_key_count": len(primary_keys) if is_admin else 1,
             "fallback_configured": bool(fallback_keys or fallback2_keys),
         },
         "storage": {
-            "tts_cache_files": tts_files,
-            "tts_cache_mb": tts_size_mb,
+            "tts_cache_files": tts_files if is_admin else 0,
+            "tts_cache_mb": tts_size_mb if is_admin else 0.0,
         },
-        "stats": counts,
+        "stats": {
+            "users": counts["users"] if is_admin else 0,
+            "materials": counts["materials"],
+            "questions": counts["questions"],
+            "devices_total": counts["devices_total"],
+            "devices_online": counts["devices_online"],
+        },
     }

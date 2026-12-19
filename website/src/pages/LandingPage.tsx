@@ -1,21 +1,11 @@
-import { useState } from 'react';
-import { motion } from 'motion/react';
-import {
-  ArrowRight,
-  BookOpen,
-  CheckCircle2,
-  Code2,
-  Cpu,
-  Flame,
-  Gamepad2,
-  Mic,
-  Sparkles,
-  Trophy,
-  Wifi,
-  Youtube,
-  Zap,
-} from 'lucide-react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { ArrowDown, ArrowRight, ArrowUpRight, BookOpen, Check, Code2, MessageCircle, Minus, Play, Plus, Volume2 } from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react';
 import type { User } from '../types/nara';
+import { useLandingHandoff } from '../components/landing/useLandingHandoff';
+import './landing.css';
+
+const MascotScene = lazy(() => import('../components/landing/MascotScene'));
 
 interface LandingPageProps {
   user: User | null;
@@ -23,465 +13,333 @@ interface LandingPageProps {
   onGoDashboard: () => void;
 }
 
-type ConsoleModeId = 'learning' | 'practice' | 'voice' | 'coding';
-
-const CONSOLE_MODES: Record<
-  ConsoleModeId,
-  {
-    label: string;
-    badge: string;
-    screenTitle: string;
-    screenBody: string;
-    screenFooter: string;
-    accent: string;
-    pillBg: string;
-  }
-> = {
-  learning: {
-    label: 'Belajar',
-    badge: 'MODE BELAJAR',
-    screenTitle: 'Bab 2: Berpikir Komputasional',
-    screenBody: 'Pecah masalah besar menjadi langkah kecil (dekomposisi) sebelum menulis kode.',
-    screenFooter: 'A: Lanjut  •  B: Kembali  •  +25 XP',
-    accent: 'text-blue-600',
-    pillBg: 'bg-blue-100 text-blue-800 border-blue-900',
-  },
-  practice: {
-    label: 'Latihan',
-    badge: 'KUIS ADAPTIF',
-    screenTitle: 'Soal 3/5 • Skor 80%',
-    screenBody: 'Manakah struktur perulangan di Python untuk mengulang blok kode 5 kali?',
-    screenFooter: 'A) for i in range(5)  •  B) if i == 5',
-    accent: 'text-emerald-600',
-    pillBg: 'bg-emerald-100 text-emerald-800 border-emerald-900',
-  },
-  voice: {
-    label: 'Voice AI',
-    badge: 'AI TUTOR SUARA',
-    screenTitle: 'Mendengarkan suaramu...',
-    screenBody: '"NARA, jelaskan bedanya Machine Learning dan pemrograman biasa dong!"',
-    screenFooter: 'Mic INMP441 Aktif  •  Gemini Voice',
-    accent: 'text-rose-600',
-    pillBg: 'bg-rose-100 text-rose-800 border-rose-900',
-  },
-  coding: {
-    label: 'Coding Lab',
-    badge: 'CODING LAB',
-    screenTitle: 'Tantangan: Sensor Cahaya',
-    screenBody: 'if light < 30: led.on()  # Lulus 4/4 Test Case!',
-    screenFooter: 'AI Code Doctor: Tidak ada bug  •  +30 XP',
-    accent: 'text-amber-600',
-    pillBg: 'bg-amber-100 text-amber-900 border-amber-900',
-  },
-};
-
-const FEATURES = [
-  {
-    title: '65 Materi Kurikulum KKA',
-    desc: 'Materi resmi SD kelas 1 sampai SMK kelas 12, ringkas dan tersinkron langsung ke layar konsol.',
-    icon: BookOpen,
-    cardBg: 'bg-[#EEF4FF]',
-    iconBg: 'bg-[#1E56F0] text-white',
-    tag: 'SD 1 – SMK 12',
-  },
-  {
-    title: 'Latihan + Video YouTube',
-    desc: 'Setiap jawaban salah langsung dapat pembahasan singkat dan rekomendasi video YouTube otomatis.',
-    icon: Youtube,
-    cardBg: 'bg-[#ECFDF5]',
-    iconBg: 'bg-emerald-500 text-white',
-    tag: '285+ Soal',
-  },
-  {
-    title: 'Voice & Vision AI Tutor',
-    desc: 'Tanya pelajaran pakai suara bahasa Indonesia atau unggah foto soal biar dibantu langkah demi langkah.',
-    icon: Mic,
-    cardBg: 'bg-[#FFF1F5]',
-    iconBg: 'bg-rose-500 text-white',
-    tag: 'Suara & Kamera',
-  },
-  {
-    title: 'Coding Lab & Gamifikasi XP',
-    desc: 'Jalankan kode di browser, kumpulkan XP, jaga Streak harian, dan buka lencana pencapaian.',
-    icon: Code2,
-    cardBg: 'bg-[#FFFBEB]',
-    iconBg: 'bg-amber-400 text-slate-950',
-    tag: 'XP • Streak • Badge',
-  },
+const CURRICULUM = [
+  { id: 'SD', label: 'Sekolah Dasar', grades: '1–6', mascotAlt: 'Maskot NARA memakai kemeja putih, celana merah, dan topi sekolah merah putih', topics: ['Berpikir komputasional', 'Keamanan informasi', 'Mengenal kecerdasan artifisial'] },
+  { id: 'SMP', label: 'Sekolah Menengah Pertama', grades: '7–9', mascotAlt: 'Maskot NARA memakai kemeja putih dan celana biru dongker', topics: ['Koding dan algoritma', 'Data dan konten digital', 'Etika dan risiko AI'] },
+  { id: 'SMA', label: 'Sekolah Menengah Atas', grades: '10–12', mascotAlt: 'Maskot NARA memakai kemeja putih dan celana abu-abu', topics: ['Pemrograman Python', 'Analisis data', 'Dasar machine learning'] },
+  { id: 'SMK', label: 'Sekolah Menengah Kejuruan', grades: '10–12', mascotAlt: 'Maskot NARA memakai baju praktik dan memegang laptop', topics: ['Literasi AI di dunia kerja', 'Otomasi dan integrasi API', 'Proyek dan portofolio'] },
 ];
 
-const LEVELS = [
-  {
-    id: 'SD',
-    label: 'SD (Kelas 1–6)',
-    color: 'bg-amber-300',
-    summary: 'Belajar logika, berpikir komputasional, pengenalan mesin cerdas, dan etika digital lewat contoh seru.',
-    topics: ['Berpikir Komputasional', 'Mengenal Mesin Cerdas', 'Klasifikasi & Data', 'Keamanan Digital'],
-  },
-  {
-    id: 'SMP',
-    label: 'SMP (Kelas 7–9)',
-    color: 'bg-emerald-300',
-    summary: 'Mulai menyusun algoritma, pengolahan data sederhana, kreasi konten digital, hingga mengenali deepfake.',
-    topics: ['Algoritma & Flowchart', 'Literasi Data', 'Etika & Risiko AI', 'Pengenalan Python'],
-  },
-  {
-    id: 'SMA',
-    label: 'SMA (Kelas 10–12)',
-    color: 'bg-sky-300',
-    summary: 'Pemrograman Python OOP, data encoding, dasar Machine Learning & NLP, hingga rekayasa model AI.',
-    topics: ['Python & OOP', 'Data Encoding', 'Machine Learning & NLP', 'Rekayasa Model AI'],
-  },
-  {
-    id: 'SMK',
-    label: 'SMK (Kelas 10–12)',
-    color: 'bg-rose-300',
-    summary: 'Fokus praktik vokasi: kolaborasi perangkat AI industri, rekayasa prompt, dan pemrograman aplikasi AI.',
-    topics: ['Kolaborasi Perangkat AI', 'Rekayasa Prompt', 'Aplikasi Python AI', 'Proyek IoT + AI'],
-  },
+const FEATURES = [
+  { id: 'lesson', name: 'Belajar', icon: BookOpen },
+  { id: 'quiz', name: 'Latihan', icon: Check },
+  { id: 'tutor', name: 'Tutor AI', icon: MessageCircle },
+  { id: 'lab', name: 'Coding Lab', icon: Code2 },
 ] as const;
 
-export function LandingPage({ user, onGoAuth, onGoDashboard }: LandingPageProps) {
-  const [activeMode, setActiveMode] = useState<ConsoleModeId>('learning');
-  const [selectedLevel, setSelectedLevel] = useState<(typeof LEVELS)[number]['id']>('SD');
+type FeatureId = typeof FEATURES[number]['id'];
 
-  const mode = CONSOLE_MODES[activeMode];
-  const currentLevel = LEVELS.find((l) => l.id === selectedLevel) || LEVELS[0];
+const MAX_REPETITIONS = 8;
+type LoopResult = { count: number; run: number };
+
+function describeLoop(count: number) {
+  if (count === 0) return 'range(0) kosong, jadi print(i) tidak dijalankan.';
+  const values = count === 1 ? 'angka 0' : `angka 0 sampai ${count - 1}`;
+  return `range(${count}) menghasilkan ${values}. print(i) berjalan ${count} kali.`;
+}
+
+interface LoopDemoProps {
+  count: number;
+  result: LoopResult | null;
+  onChange: (delta: number) => void;
+  onRun: () => void;
+}
+
+function LoopDemo({ count, result, onChange, onRun }: LoopDemoProps) {
+  const [canSpeak, setCanSpeak] = useState(false);
+  const reducedMotion = useReducedMotion();
+  const explanation = result && describeLoop(result.count);
+
+  useEffect(() => {
+    if (!('speechSynthesis' in window)) return;
+    setCanSpeak(true);
+    return () => window.speechSynthesis.cancel();
+  }, []);
+
+  function speak() {
+    if (!explanation || !canSpeak) return;
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(explanation);
+    utterance.lang = 'id-ID';
+    window.speechSynthesis.speak(utterance);
+  }
 
   return (
-    <div
-      className="min-h-screen bg-[#FFFDF7] text-slate-950 selection:bg-[#1E56F0] selection:text-white"
-      style={{
-        backgroundImage: 'radial-gradient(rgba(15, 23, 42, 0.08) 1px, transparent 1px)',
-        backgroundSize: '26px 26px',
-      }}
-    >
-      {/* ===================== 1. TACTILE STICKY NAVBAR ===================== */}
-      <header className="sticky top-0 z-50 border-b-2 border-slate-950 bg-[#FFFDF7]/95 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-          <a href="#top" className="flex items-center gap-2.5">
-            <img src="/nara-logo-blue.png" alt="NARA" className="h-7 w-auto" />
-            <span className="hidden rounded-full border-2 border-slate-950 bg-amber-300 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide sm:inline-block">
-              Koding &amp; AI
-            </span>
-          </a>
+    <div className="landing-workbench" data-ui>
+      <div className="landing-workbench-cell">
+        <p className="landing-workbench-label">Python</p>
+        <pre className="landing-code"><code><span>for</span>{' i '}<span>in</span>{' range('}<b>{count}</b>{'):\n    print(i)'}</code></pre>
+        <div className="landing-controls">
+          <div className="landing-stepper" role="group" aria-label="Jumlah pengulangan">
+            <button type="button" aria-label="Kurangi pengulangan" onClick={() => onChange(-1)} disabled={count === 0}><Minus size={16} /></button>
+            <span aria-live="polite">{count}</span>
+            <button type="button" aria-label="Tambah pengulangan" onClick={() => onChange(1)} disabled={count === MAX_REPETITIONS}><Plus size={16} /></button>
+          </div>
+          <motion.button type="button" className="landing-button" whileTap={reducedMotion ? undefined : { scale: 0.96 }} onClick={onRun}><Play size={16} fill="currentColor" /> Jalankan</motion.button>
+        </div>
+      </div>
+      <div className="landing-workbench-cell landing-output">
+        <div className="landing-output-head">
+          <p className="landing-workbench-label">Hasil</p>
+          {canSpeak && result && <button type="button" className="landing-sound" onClick={speak} aria-label="Bacakan penjelasan"><Volume2 size={19} /></button>}
+        </div>
+        <div className="landing-pixel-result" aria-hidden="true">
+          {Array.from({ length: MAX_REPETITIONS }, (_, i) => (
+            i < (result?.count ?? 0) ? (
+              <motion.span key={`${result?.run}-${i}`} className="landing-result-pixel" initial={reducedMotion ? false : { scale: 0.45, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={reducedMotion ? { duration: 0 } : { delay: i * 0.055, duration: 0.21 }}>
+                {i}
+              </motion.span>
+            ) : <span className="landing-result-pixel landing-result-pixel-empty" key={`empty-${i}`} />
+          ))}
+        </div>
+        <p className="landing-explanation">{explanation ?? 'Jalankan kode untuk melihat hasilnya.'}</p>
+      </div>
+    </div>
+  );
+}
 
-          <nav className="hidden items-center gap-6 text-sm font-bold text-slate-800 md:flex">
-            <a href="#fitur" className="transition hover:text-[#1E56F0]">
-              Fitur
-            </a>
-            <a href="#jenjang" className="transition hover:text-[#1E56F0]">
-              Jenjang SD–SMK
-            </a>
-            <a href="#konsol" className="transition hover:text-[#1E56F0]">
-              Konsol Fisik
-            </a>
+function LearningPreview() {
+  const [feature, setFeature] = useState<FeatureId>('quiz');
+  const [answer, setAnswer] = useState<string | null>(null);
+
+  return (
+    <div className="landing-learning" data-feature={feature} data-enter>
+      <div className="landing-learning-modes" role="group" aria-label="Cara belajar di NARA">
+        {FEATURES.map(({ id, name, icon: Icon }) => (
+          <button key={id} type="button" aria-pressed={feature === id} aria-controls="landing-learning-preview" onClick={() => setFeature(id)}>
+            <Icon size={18} aria-hidden="true" /> {name}
+          </button>
+        ))}
+      </div>
+      <div className="landing-learning-preview" id="landing-learning-preview" data-ui>
+        <div className="landing-learning-content" key={feature}>
+          {feature === 'quiz' && <>
+            <h3>Angka terakhir dari <code>range(3)</code>?</h3>
+            <p>Pilih satu jawaban.</p>
+            <div className="landing-preview-answers" role="group" aria-label="Jawaban latihan">
+              {['1', '2', '3'].map((choice) => (
+                <button key={choice} type="button" aria-pressed={answer === choice} data-feedback={answer === choice ? choice === '2' ? 'correct' : 'incorrect' : undefined} onClick={() => setAnswer(choice)}>{choice}</button>
+              ))}
+            </div>
+            <p className="landing-preview-feedback" role="status">{answer === '2' ? 'Benar. range(3) menghasilkan 0, 1, dan 2.' : answer ? 'Coba lagi. Hitung tiga angka mulai dari 0.' : ''}</p>
+          </>}
+          {feature === 'lesson' && <>
+            <h3>Perulangan, satu langkah demi satu.</h3>
+            <p><code>range(3)</code> memberi program tiga angka: 0, 1, dan 2. Perintah di dalam <code>for</code> berjalan sekali untuk setiap angka.</p>
+            <div className="landing-preview-steps" aria-label="Urutan angka">{[0, 1, 2].map((item) => <span key={item}>{item}</span>)}</div>
+          </>}
+          {feature === 'tutor' && <>
+            <h3>Contoh percakapan dengan Tutor AI</h3>
+            <div className="landing-preview-chat">
+              <p>Kenapa hasilnya berhenti di 2?</p>
+              <p>Karena <code>range(3)</code> mulai dari 0 dan berhenti tepat sebelum 3.</p>
+            </div>
+          </>}
+          {feature === 'lab' && <>
+            <h3>Uji kode dan lihat hasilnya.</h3>
+            <pre className="landing-code"><code>for i in range(3):{'\n    '}print(i)</code></pre>
+            <a href="#panggung" className="landing-preview-link">Coba di demo Python <ArrowUpRight size={17} aria-hidden="true" /></a>
+          </>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function LandingPage({ user, onGoAuth, onGoDashboard }: LandingPageProps) {
+  const [activeLevel, setActiveLevel] = useState('SMP');
+  const [renderMascot, setRenderMascot] = useState(false);
+  const [count, setCount] = useState(5);
+  const [result, setResult] = useState<LoopResult | null>(null);
+  const [heroRun, setHeroRun] = useState(0);
+  const landingRef = useRef<HTMLDivElement>(null);
+  const { pose, paintMascot } = useLandingHandoff(landingRef);
+  const level = CURRICULUM.find((item) => item.id === activeLevel) ?? CURRICULUM[1];
+  const startLabel = user ? 'Buka dashboard' : 'Mulai belajar';
+
+  useEffect(() => {
+    const media = window.matchMedia('(min-width: 681px) and (prefers-reduced-motion: no-preference)');
+    const sync = () => setRenderMascot(media.matches);
+    sync();
+    media.addEventListener('change', sync);
+    return () => media.removeEventListener('change', sync);
+  }, []);
+
+  useEffect(() => {
+    if (!landingRef.current || !('IntersectionObserver' in window)) return;
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(({ target, isIntersecting }) => {
+        if (!isIntersecting) return;
+        target.classList.add('landing-entered');
+        observer.unobserve(target);
+      });
+    }, { threshold: 0.14 });
+    landingRef.current.querySelectorAll('[data-enter]').forEach((element) => observer.observe(element));
+    return () => observer.disconnect();
+  }, []);
+
+  function startLearning() {
+    if (user) onGoDashboard();
+    else onGoAuth('register');
+  }
+
+  function runLoop() {
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    setResult((previous) => ({ count, run: (previous?.run ?? 0) + 1 }));
+  }
+
+  return (
+    <div className="landing" id="atas" ref={landingRef}>
+      <a className="landing-skip" href="#konten">Lewati ke konten</a>
+      <header className="landing-header">
+        <div className="landing-container landing-header-inner">
+          <a className="landing-logo" href="#atas" aria-label="NARA, bagian atas halaman"><img src="/nara-logo-white.png" alt="NARA" width="90" height="29" /></a>
+          <nav className="landing-nav" aria-label="Navigasi utama">
+            <a href="#panggung">Demo</a>
+            <a href="#kurikulum">Kurikulum</a>
+            <a href="#fitur">Fitur</a>
           </nav>
-
-          <div className="flex items-center gap-2.5">
-            {user ? (
-              <button
-                type="button"
-                onClick={onGoDashboard}
-                className="inline-flex items-center gap-1.5 rounded-xl border-2 border-slate-950 bg-[#1E56F0] px-4 py-2 text-xs font-extrabold text-white shadow-[3px_3px_0_#0F172A] transition hover:-translate-y-0.5 hover:bg-blue-700 active:translate-y-0"
-              >
-                Buka Dashboard
-                <ArrowRight className="h-3.5 w-3.5" />
-              </button>
-            ) : (
-              <>
-                <button
-                  type="button"
-                  onClick={() => onGoAuth('login')}
-                  className="rounded-xl border-2 border-slate-950 bg-white px-4 py-2 text-xs font-extrabold text-slate-900 shadow-[3px_3px_0_#0F172A] transition hover:-translate-y-0.5 active:translate-y-0"
-                >
-                  Masuk
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onGoAuth('register')}
-                  className="rounded-xl border-2 border-slate-950 bg-[#1E56F0] px-4 py-2 text-xs font-extrabold text-white shadow-[3px_3px_0_#0F172A] transition hover:-translate-y-0.5 hover:bg-blue-700 active:translate-y-0"
-                >
-                  Mulai Gratis
-                </button>
-              </>
-            )}
+          <div className="landing-header-actions">
+            {!user && <button type="button" className="landing-text-button" onClick={() => onGoAuth('login')}>Masuk</button>}
+            <button type="button" className="landing-button landing-button-quiet" onClick={startLearning}>{user ? 'Dashboard' : 'Daftar'} <ArrowUpRight size={15} /></button>
           </div>
         </div>
       </header>
 
-      {/* ===================== 2. PLAYFUL TACTILE HERO ===================== */}
-      <section id="top" className="mx-auto max-w-6xl px-4 pb-16 pt-12 sm:px-6 sm:pt-16">
-        <div className="grid items-center gap-10 lg:grid-cols-12">
-          {/* Left Copy */}
-          <motion.div
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4 }}
-            className="lg:col-span-6"
-          >
-            <div className="mb-4 inline-flex items-center gap-2 rounded-full border-2 border-slate-950 bg-white px-3.5 py-1.5 text-xs font-extrabold text-slate-900 shadow-[3px_3px_0_#0F172A]">
-              <Sparkles className="h-3.5 w-3.5 text-[#1E56F0]" />
-              <span>Kurikulum Nasional KKA • SD 1 sampai SMK 12</span>
-            </div>
-
-            <h1 className="text-4xl font-black leading-[1.12] tracking-tight text-slate-950 sm:text-5xl">
-              Belajar Koding &amp; AI Jadi{' '}
-              <span className="inline-block rounded-xl border-2 border-slate-950 bg-amber-300 px-2.5 py-0.5 text-slate-950 shadow-[4px_4px_0_#0F172A]">
-                Seru &amp; Interaktif
-              </span>
-            </h1>
-
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-700">
-              <strong>NARA</strong> menggabungkan portal web interaktif, AI Tutor suara bahasa
-              Indonesia, Coding Lab, dan konsol fisik <strong>ESP32-S3</strong> dalam satu ekosistem
-              belajar yang ramah untuk semua jenjang.
-            </p>
-
-            <div className="mt-7 flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                onClick={() => (user ? onGoDashboard() : onGoAuth('register'))}
-                className="inline-flex items-center gap-2 rounded-2xl border-2 border-slate-950 bg-[#1E56F0] px-6 py-3.5 text-sm font-extrabold text-white shadow-[5px_5px_0_#0F172A] transition hover:-translate-y-0.5 hover:bg-blue-700 active:translate-y-0"
-              >
-                {user ? 'Lanjut ke Dashboard' : 'Mulai Belajar Gratis'}
-                <ArrowRight className="h-4 w-4" />
-              </button>
-              <a
-                href="#fitur"
-                className="inline-flex items-center gap-2 rounded-2xl border-2 border-slate-950 bg-white px-5 py-3.5 text-sm font-extrabold text-slate-900 shadow-[5px_5px_0_#0F172A] transition hover:-translate-y-0.5 active:translate-y-0"
-              >
-                Lihat Fitur Utama
-              </a>
-            </div>
-
-            {/* Compact Tactile Stats */}
-            <div className="mt-8 flex flex-wrap gap-3">
-              {[
-                { icon: BookOpen, text: '65 Materi Aktif', bg: 'bg-blue-100' },
-                { icon: Flame, text: 'XP, Streak & Badge', bg: 'bg-amber-100' },
-                { icon: Cpu, text: 'Sinkron Konsol ESP32-S3', bg: 'bg-emerald-100' },
-              ].map((stat) => {
-                const Icon = stat.icon;
-                return (
-                  <div
-                    key={stat.text}
-                    className={`inline-flex items-center gap-2 rounded-xl border-2 border-slate-950 px-3 py-1.5 text-xs font-extrabold text-slate-900 ${stat.bg}`}
-                  >
-                    <Icon className="h-3.5 w-3.5" />
-                    <span>{stat.text}</span>
-                  </div>
-                );
-              })}
-            </div>
-          </motion.div>
-
-          {/* Right: Interactive Tactile Console Preview */}
-          <motion.div
-            id="konsol"
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, delay: 0.08 }}
-            className="lg:col-span-6"
-          >
-            <div className="rounded-[28px] border-2 border-slate-950 bg-[#1E56F0] p-4 shadow-[8px_8px_0_#0F172A] sm:p-5">
-              {/* Top Console Bar */}
-              <div className="mb-3 flex items-center justify-between text-xs font-extrabold text-white">
-                <span className="inline-flex items-center gap-1.5">
-                  <Gamepad2 className="h-4 w-4 text-amber-300" />
-                  KONSOL NARA • ILI9488 4.0&quot;
-                </span>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-white/15 px-2.5 py-0.5 text-[11px]">
-                  <Wifi className="h-3 w-3 text-emerald-300" />
-                  MQTT Online
-                </span>
-              </div>
-
-              {/* Interactive LCD Screen */}
-              <div className="rounded-2xl border-2 border-slate-950 bg-[#FFFDF7] p-5 text-slate-900 shadow-inner">
-                <div className="mb-3 flex items-center justify-between gap-2">
-                  <span
-                    className={`rounded-lg border px-2.5 py-0.5 font-mono text-[10px] font-extrabold ${mode.pillBg}`}
-                  >
-                    {mode.badge}
-                  </span>
-                  <span className="font-mono text-[11px] font-bold text-slate-400">480×320 TFT</span>
-                </div>
-
-                <h2 className={`text-lg font-black ${mode.accent}`}>{mode.screenTitle}</h2>
-                <p className="mt-2 min-h-[48px] text-sm font-medium leading-relaxed text-slate-700">
-                  {mode.screenBody}
-                </p>
-
-                <div className="mt-4 flex items-center justify-between border-t-2 border-dashed border-slate-200 pt-3 font-mono text-[11px] font-bold text-slate-500">
-                  <span>{mode.screenFooter}</span>
-                  <Trophy className="h-4 w-4 text-amber-500" />
-                </div>
-              </div>
-
-              {/* Interactive Mode Buttons (like Console Gamepad) */}
-              <div className="mt-4">
-                <p className="mb-2 text-[11px] font-bold text-blue-100">
-                  Klik mode di bawah untuk mencoba tampilan konsol:
-                </p>
-                <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                  {(Object.keys(CONSOLE_MODES) as ConsoleModeId[]).map((key) => {
-                    const isActive = activeMode === key;
-                    return (
-                      <button
-                        key={key}
-                        type="button"
-                        onClick={() => setActiveMode(key)}
-                        className={`rounded-xl border-2 border-slate-950 px-3 py-2 text-xs font-extrabold transition ${
-                          isActive
-                            ? 'bg-amber-300 text-slate-950 shadow-[2px_2px_0_#0F172A]'
-                            : 'bg-white text-slate-900 shadow-[3px_3px_0_#0F172A] hover:-translate-y-0.5'
-                        }`}
-                      >
-                        {CONSOLE_MODES[key].label}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* ===================== 3. FITUR UTAMA (2x2 TACTILE CARDS) ===================== */}
-      <section id="fitur" className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-        <div className="mb-8 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
-          <div>
-            <span className="inline-block rounded-lg border-2 border-slate-950 bg-emerald-300 px-2.5 py-0.5 text-[11px] font-extrabold uppercase">
-              Fitur Utama
-            </span>
-            <h2 className="mt-2 text-2xl font-black tracking-tight text-slate-950 sm:text-3xl">
-              Satu Tempat untuk Belajar, Latihan &amp; Praktik
-            </h2>
-          </div>
-          <p className="max-w-md text-sm text-slate-600">
-            Semua progres dari website dan konsol fisik otomatis menyatu di akun siswa.
-          </p>
-        </div>
-
-        <div className="grid gap-4 md:grid-cols-2">
-          {FEATURES.map((f) => {
-            const Icon = f.icon;
-            return (
-              <div
-                key={f.title}
-                className={`rounded-3xl border-2 border-slate-950 p-6 shadow-[5px_5px_0_#0F172A] transition hover:-translate-y-0.5 ${f.cardBg}`}
-              >
-                <div className="flex items-start justify-between gap-4">
-                  <div
-                    className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border-2 border-slate-950 shadow-[3px_3px_0_#0F172A] ${f.iconBg}`}
-                  >
-                    <Icon className="h-6 w-6" />
-                  </div>
-                  <span className="rounded-full border-2 border-slate-950 bg-white px-3 py-0.5 text-[11px] font-extrabold text-slate-800">
-                    {f.tag}
-                  </span>
-                </div>
-                <h3 className="mt-4 text-lg font-black text-slate-950">{f.title}</h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-slate-700">{f.desc}</p>
-              </div>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* ===================== 4. JENJANG SD–SMK SWITCHER ===================== */}
-      <section id="jenjang" className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-        <div className="rounded-3xl border-2 border-slate-950 bg-white p-6 shadow-[6px_6px_0_#0F172A] sm:p-8">
-          <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
-            <div>
-              <h2 className="text-2xl font-black text-slate-950">
-                Kurikulum Adaptif Sesuai Jenjangmu
-              </h2>
-              <p className="mt-1 text-sm text-slate-600">
-                Pilih jenjang untuk melihat topik belajar yang disiapkan NARA:
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {LEVELS.map((lvl) => {
-                const active = selectedLevel === lvl.id;
-                return (
-                  <button
-                    key={lvl.id}
-                    type="button"
-                    onClick={() => setSelectedLevel(lvl.id)}
-                    className={`rounded-xl border-2 border-slate-950 px-4 py-2 text-xs font-extrabold transition ${
-                      active
-                        ? `${lvl.color} text-slate-950 shadow-[3px_3px_0_#0F172A]`
-                        : 'bg-slate-50 text-slate-700 hover:bg-slate-100'
-                    }`}
-                  >
-                    {lvl.id}
-                  </button>
-                );
-              })}
+      <main id="konten" tabIndex={-1}>
+        <section className="landing-hero" aria-labelledby="landing-title">
+          <div className="landing-hero-copy">
+            <h1 id="landing-title" data-enter>Kode pertamamu.<br />Jalankan di sini.</h1>
+            <p data-enter>Belajar koding dan AI sesuai kelasmu. Mulai dengan satu contoh Python dan lihat apa yang dikerjakan setiap baris.</p>
+            <div className="landing-hero-actions" data-enter>
+              <button type="button" className="landing-button" aria-controls="landing-hero-output" onClick={() => { runLoop(); setHeroRun((run) => run + 1); }}><Play size={16} fill="currentColor" aria-hidden="true" /> Jalankan Python</button>
+              <a className="landing-text-button" href="#panggung">Ubah angkanya <ArrowDown size={16} aria-hidden="true" /></a>
             </div>
           </div>
-
-          <div className="mt-6 grid items-center gap-6 rounded-2xl border-2 border-slate-950 bg-[#FFFDF7] p-5 md:grid-cols-12">
-            <div className="md:col-span-6">
-              <span
-                className={`inline-block rounded-lg border-2 border-slate-950 px-3 py-0.5 text-xs font-extrabold ${currentLevel.color}`}
-              >
-                {currentLevel.label}
-              </span>
-              <p className="mt-3 text-sm leading-relaxed text-slate-700">{currentLevel.summary}</p>
-            </div>
-            <div className="grid grid-cols-2 gap-2.5 md:col-span-6">
-              {currentLevel.topics.map((topic) => (
-                <div
-                  key={topic}
-                  className="flex items-center gap-2 rounded-xl border-2 border-slate-950 bg-white px-3 py-2.5 text-xs font-bold text-slate-800"
-                >
-                  <CheckCircle2 className="h-4 w-4 shrink-0 text-[#1E56F0]" />
-                  <span>{topic}</span>
+          <div className="landing-mascot-stage">
+            <div className="landing-fan">
+              <div className="landing-fan-card landing-fan-lab" aria-hidden="true">
+                <div className="landing-fan-copy"><strong>Coding Lab</strong><span>Eksperimen kode</span></div>
+                <div className="landing-fan-object landing-fan-terminal"><span /><b>&gt;_</b><i /></div>
+              </div>
+              <div className="landing-fan-card landing-fan-lessons" aria-hidden="true">
+                <div className="landing-fan-copy"><strong>Belajar</strong><span>Materi sesuai kelas</span></div>
+                <div className="landing-fan-object landing-fan-book"><i /><i /></div>
+              </div>
+              <div className="landing-fan-card landing-fan-tutor" aria-hidden="true">
+                <div className="landing-fan-copy"><strong>Tutor AI</strong><span>Tanya NARA</span></div>
+                <div className="landing-fan-object landing-fan-bubbles"><i /><i /></div>
+              </div>
+              <div className="landing-fan-card landing-fan-quiz" aria-hidden="true">
+                <div className="landing-fan-copy"><strong>Latihan</strong><span>Kuis dan pembahasan</span></div>
+                <div className="landing-fan-object landing-fan-tiles"><i /><i /><i /><i /></div>
+              </div>
+              <div className="landing-fan-card landing-fan-center">
+                <div className="landing-fan-copy" aria-hidden="true"><strong>NARA</strong></div>
+                <div className="landing-stage-art" role="img" aria-label="Maskot rubah biru NARA">
+                  <div className="landing-stage-shadow" />
+                  <img className="landing-mascot-poster" src="/nara-mascot-v2.webp" alt="" width="650" height="650" fetchPriority="high" />
+                  {renderMascot && <Suspense fallback={null}><MascotScene run={heroRun} pose={pose} paintMascot={paintMascot} /></Suspense>}
                 </div>
+              </div>
+            </div>
+            <div className="landing-stage-sample" data-ui>
+              <div>
+                <p>Python</p>
+                <pre><code><span>for</span>{' i '}<span>in</span>{' range('}<b>{count}</b>{'):\n    print(i)'}</code></pre>
+              </div>
+              <div id="landing-hero-output" className="landing-stage-output">
+                <p>Hasil</p>
+                <div className="landing-stage-pixels" aria-hidden="true">
+                  {Array.from({ length: MAX_REPETITIONS }, (_, value) => (
+                    value < (result?.count ?? 0)
+                      ? <span className="landing-stage-pixel-active" key={`${result?.run}-${value}`} style={{ animationDelay: `${value * 65}ms` }}>{value}</span>
+                      : <span key={`empty-${value}`} />
+                  ))}
+                </div>
+                <p className="landing-stage-status">{result ? `${result.count} hasil${result.count > 0 ? ` · ${result.count === 1 ? '0' : `0–${result.count - 1}`}` : ''}` : 'Siap dijalankan'}</p>
+              </div>
+            </div>
+          </div>
+          <div role="status" className="sr-only">{result && <span key={result.run}>{describeLoop(result.count)}</span>}</div>
+        </section>
+
+        <section id="panggung" className="landing-demo-section" aria-labelledby="landing-demo">
+          <div className="landing-container landing-section">
+            <div className="landing-section-heading">
+              <h2 id="landing-demo" data-enter>Coba perulangan.</h2>
+              <p data-enter>Ubah jumlah pengulangan, lalu jalankan kode untuk melihat angka yang dicetak oleh Python.</p>
+            </div>
+            <LoopDemo count={count} result={result} onChange={(delta) => setCount((value) => Math.max(0, Math.min(MAX_REPETITIONS, value + delta)))} onRun={runLoop} />
+          </div>
+        </section>
+
+        <div className="landing-pixel-flight" aria-hidden="true">
+          {Array.from({ length: MAX_REPETITIONS }, (_, index) => (
+            <span key={index} className="landing-flight-pixel" hidden={index >= (result?.count ?? 3)}>{result ? index : ''}</span>
+          ))}
+        </div>
+
+        <section id="kurikulum" className="landing-container landing-section landing-curriculum" aria-labelledby="landing-levels">
+          <div className="landing-section-heading">
+            <h2 id="landing-levels" data-enter>Belajar sesuai kelasmu.</h2>
+            <p data-enter>Pilih jenjang untuk melihat contoh materi koding dan kecerdasan artifisial.</p>
+          </div>
+          <div className="landing-curriculum-body" data-level={activeLevel} data-enter>
+            <div className="landing-levels" role="group" aria-label="Jenjang pendidikan">
+              {CURRICULUM.map((item) => (
+                <button key={item.id} type="button" aria-pressed={item.id === activeLevel} aria-controls="landing-curriculum-preview" onClick={() => setActiveLevel(item.id)}>
+                  {item.id}<span>Kelas {item.grades}</span>
+                </button>
               ))}
             </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ===================== 5. COMPACT CTA + FOOTER ===================== */}
-      <section className="mx-auto max-w-6xl px-4 pb-16 pt-6 sm:px-6">
-        <div className="flex flex-col items-start justify-between gap-6 rounded-3xl border-2 border-slate-950 bg-[#1E56F0] p-7 text-white shadow-[7px_7px_0_#0F172A] md:flex-row md:items-center sm:p-9">
-          <div>
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-white/15 px-3 py-1 text-xs font-bold">
-              <Zap className="h-3.5 w-3.5 text-amber-300" />
-              Gratis untuk Siswa SD, SMP, SMA &amp; SMK
+            <div className="landing-level-content" id="landing-curriculum-preview" aria-live="polite">
+              <div>
+                <h3>{level.label}</h3>
+                <ul>{level.topics.map((topic) => <li key={topic}>{topic}</li>)}</ul>
+              </div>
+              <img
+                key={level.id}
+                className="landing-level-skin"
+                src={`/nara-mascot-${level.id.toLowerCase()}.webp`}
+                width="650"
+                height="650"
+                loading="lazy"
+                alt={level.mascotAlt}
+              />
             </div>
-            <h2 className="mt-3 text-2xl font-black sm:text-3xl">
-              Siap Mulai Petualangan Koding &amp; AI Bareng NARA?
-            </h2>
-            <p className="mt-1.5 max-w-xl text-sm text-blue-100">
-              Daftar pakai email atau akun Google dalam hitungan detik — langsung akses 65 materi,
-              latihan, AI Tutor, dan pairing konsol 6-digit.
-            </p>
           </div>
-          <button
-            type="button"
-            onClick={() => (user ? onGoDashboard() : onGoAuth('register'))}
-            className="inline-flex shrink-0 items-center gap-2 rounded-2xl border-2 border-slate-950 bg-amber-300 px-6 py-3.5 text-sm font-black text-slate-950 shadow-[4px_4px_0_#0F172A] transition hover:-translate-y-0.5 hover:bg-amber-200 active:translate-y-0"
-          >
-            {user ? 'Masuk Dashboard' : 'Buat Akun Sekarang'}
-            <ArrowRight className="h-4 w-4" />
-          </button>
-        </div>
+        </section>
 
-        <footer className="mt-10 flex flex-col items-center justify-between gap-3 border-t-2 border-slate-950/15 pt-6 text-xs font-semibold text-slate-500 sm:flex-row">
-          <div className="flex items-center gap-2">
-            <img src="/nara-logo-blue.png" alt="NARA" className="h-5 w-auto" />
-            <span>• Nalar, Algoritma, Rekayasa, AI</span>
+        <section id="fitur" className="landing-features-section" aria-labelledby="landing-feature-heading">
+          <div className="landing-container landing-section landing-features">
+            <div className="landing-section-heading">
+              <h2 id="landing-feature-heading" data-enter>Satu konsep, empat cara.</h2>
+              <p data-enter>Coba pahami perulangan lewat materi, kuis, tutor, atau kode.</p>
+            </div>
+            <LearningPreview />
           </div>
-          <span>Ekosistem Edukasi Koding &amp; Kecerdasan Artifisial • nara.my.id</span>
-        </footer>
-      </section>
+        </section>
+        <section className="landing-container landing-section landing-end" aria-labelledby="landing-start">
+          <div className="landing-end-card" data-enter>
+            <div className="landing-end-copy">
+              <h2 id="landing-start">Lanjut belajar bareng NARA.</h2>
+              <p>Pilih kelasmu dan lanjutkan materi yang belum selesai.</p>
+              <button type="button" className="landing-button" onClick={startLearning}>{startLabel} <ArrowRight size={18} aria-hidden="true" /></button>
+            </div>
+            <div className="landing-end-art" aria-hidden="true">
+              <img src="/nara-mascot-v2.webp" alt="" width="650" height="650" loading="lazy" />
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer className="landing-footer">
+        <div className="landing-container">
+          <a className="landing-logo" href="#atas" aria-label="NARA, kembali ke atas"><img src="/nara-logo-white.png" alt="NARA" width="76" height="24" /></a>
+          <span>© {new Date().getFullYear()} NARA</span>
+        </div>
+      </footer>
     </div>
   );
 }

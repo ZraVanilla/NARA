@@ -112,20 +112,20 @@ export function SettingsView({ user, onUserUpdated }: SettingsViewProps) {
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <div>
-        <h1 className="text-2xl font-extrabold text-slate-900">Pengaturan Akun &amp; Token</h1>
-        <p className="text-sm text-slate-500">
+        <h1 className="text-2xl font-extrabold text-white">Pengaturan Akun &amp; Token</h1>
+        <p className="text-sm text-slate-400">
           Sesuaikan jenjang pendidikan agar materi &amp; soal otomatis cocok, serta kelola token integrasi.
         </p>
       </div>
 
       {msg && (
-        <div className="flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">
+        <div className="flex items-center gap-2 rounded-2xl border border-emerald-400/25 bg-emerald-500/10 px-4 py-3 text-sm font-medium text-emerald-300">
           <CheckCircle2 className="h-4 w-4" />
           {msg}
         </div>
       )}
       {err && (
-        <div className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-800">
+        <div className="rounded-2xl border border-rose-400/25 bg-rose-500/10 px-4 py-3 text-sm font-medium text-rose-300">
           {err}
         </div>
       )}
@@ -133,35 +133,35 @@ export function SettingsView({ user, onUserUpdated }: SettingsViewProps) {
       {/* Profile Form */}
       <form
         onSubmit={handleSaveProfile}
-        className="space-y-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm"
+        className="space-y-4 rounded-3xl border border-white/[0.09] bg-[#112866] p-6 shadow-sm"
       >
-        <h2 className="text-base font-extrabold text-slate-900">Profil Siswa</h2>
+        <h2 className="text-base font-extrabold text-white">Profil Siswa</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="mb-1 block text-xs font-bold text-slate-600">Nama Lengkap</label>
+            <label className="mb-1 block text-xs font-bold text-slate-300">Nama Lengkap</label>
             <input
               type="text"
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-blue-500"
+              className="w-full rounded-xl border border-white/[0.14] px-3.5 py-2.5 text-sm outline-none focus:border-blue-500"
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-bold text-slate-600">Email</label>
+            <label className="mb-1 block text-xs font-bold text-slate-300">Email</label>
             <input
               type="email"
               disabled
               value={user.email}
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-500"
+              className="w-full rounded-xl border border-white/[0.09] bg-[#08163D] px-3.5 py-2.5 text-sm text-slate-400"
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-bold text-slate-600">Jenjang Pendidikan</label>
+            <label className="mb-1 block text-xs font-bold text-slate-300">Jenjang Pendidikan</label>
             <select
               value={level}
               onChange={(e) => setLevel(e.target.value)}
-              className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-blue-500"
+              className="w-full rounded-xl border border-white/[0.14] bg-[#112866] px-3.5 py-2.5 text-sm outline-none focus:border-blue-500"
             >
               {LEVELS.map((l) => (
                 <option key={l} value={l}>
@@ -171,7 +171,7 @@ export function SettingsView({ user, onUserUpdated }: SettingsViewProps) {
             </select>
           </div>
           <div>
-            <label className="mb-1 block text-xs font-bold text-slate-600">Kelas</label>
+            <label className="mb-1 block text-xs font-bold text-slate-300">Kelas</label>
             <input
               type="number"
               min={1}
@@ -179,7 +179,7 @@ export function SettingsView({ user, onUserUpdated }: SettingsViewProps) {
               value={grade}
               onChange={(e) => setGrade(e.target.value)}
               placeholder="Contoh: 8"
-              className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-blue-500"
+              className="w-full rounded-xl border border-white/[0.14] px-3.5 py-2.5 text-sm outline-none focus:border-blue-500"
             />
           </div>
         </div>
@@ -195,12 +195,12 @@ export function SettingsView({ user, onUserUpdated }: SettingsViewProps) {
       </form>
 
       {/* Personal Access Tokens */}
-      <div className="space-y-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+      <div className="space-y-4 rounded-3xl border border-white/[0.09] bg-[#112866] p-6 shadow-sm">
         <div className="flex items-center gap-2">
-          <KeyRound className="h-5 w-5 text-blue-600" />
-          <h2 className="text-base font-extrabold text-slate-900">Personal Access Tokens (PAT)</h2>
+          <KeyRound className="h-5 w-5 text-blue-400" />
+          <h2 className="text-base font-extrabold text-white">Personal Access Tokens (PAT)</h2>
         </div>
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-slate-400">
           Gunakan token ini untuk menghubungkan ekstensi VS Code atau aplikasi desktop NARA.
         </p>
 
@@ -210,7 +210,7 @@ export function SettingsView({ user, onUserUpdated }: SettingsViewProps) {
             value={tokenName}
             onChange={(e) => setTokenName(e.target.value)}
             placeholder="Nama token (mis. VS Code Laptop)"
-            className="flex-1 rounded-xl border border-slate-300 px-3.5 py-2 text-sm outline-none focus:border-blue-500"
+            className="flex-1 rounded-xl border border-white/[0.14] px-3.5 py-2 text-sm outline-none focus:border-blue-500"
           />
           <button
             type="submit"
@@ -223,12 +223,12 @@ export function SettingsView({ user, onUserUpdated }: SettingsViewProps) {
         </form>
 
         {newTokenSecret && (
-          <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4">
-            <p className="text-xs font-bold text-amber-800">
+          <div className="rounded-2xl border border-amber-400/25 bg-amber-500/10 p-4">
+            <p className="text-xs font-bold text-amber-300">
               Salin token sekarang — hanya ditampilkan sekali:
             </p>
             <div className="mt-2 flex items-center gap-2">
-              <code className="flex-1 overflow-x-auto rounded-lg bg-white px-3 py-2 font-mono text-xs text-slate-800">
+              <code className="flex-1 overflow-x-auto rounded-lg bg-[#112866] px-3 py-2 font-mono text-xs text-slate-100">
                 {newTokenSecret}
               </code>
               <button
@@ -243,14 +243,14 @@ export function SettingsView({ user, onUserUpdated }: SettingsViewProps) {
           </div>
         )}
 
-        <div className="divide-y divide-slate-100">
+        <div className="divide-y divide-white/[0.06]">
           {tokens.length === 0 ? (
             <p className="py-3 text-xs text-slate-400">Belum ada token aktif.</p>
           ) : (
             tokens.map((t) => (
               <div key={t.id} className="flex items-center justify-between py-3 text-xs">
                 <div>
-                  <p className="font-bold text-slate-800">{t.name}</p>
+                  <p className="font-bold text-slate-100">{t.name}</p>
                   <p className="font-mono text-slate-400">
                     {t.prefix}••• • dibuat {new Date(t.created_at).toLocaleDateString('id-ID')}
                   </p>
@@ -258,7 +258,7 @@ export function SettingsView({ user, onUserUpdated }: SettingsViewProps) {
                 <button
                   type="button"
                   onClick={() => handleRevoke(t.id)}
-                  className="inline-flex items-center gap-1 rounded-lg border border-rose-200 px-2.5 py-1.5 font-bold text-rose-600 hover:bg-rose-50"
+                  className="inline-flex items-center gap-1 rounded-lg border border-rose-400/25 px-2.5 py-1.5 font-bold text-rose-600 hover:bg-rose-500/15"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                   Cabut
@@ -270,17 +270,17 @@ export function SettingsView({ user, onUserUpdated }: SettingsViewProps) {
       </div>
 
       {/* System Health Monitor */}
-      <div className="space-y-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+      <div className="space-y-4 rounded-3xl border border-white/[0.09] bg-[#112866] p-6 shadow-sm">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Activity className="h-5 w-5 text-emerald-600" />
-            <h2 className="text-base font-extrabold text-slate-900">System Health Monitor</h2>
+            <h2 className="text-base font-extrabold text-white">System Health Monitor</h2>
           </div>
           <button
             type="button"
             onClick={refreshHealth}
             disabled={loadingHealth}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-50"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-white/[0.09] px-3 py-1.5 text-xs font-bold text-slate-300 hover:bg-white/[0.06]"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${loadingHealth ? 'animate-spin' : ''}`} />
             Cek Ulang
@@ -315,25 +315,25 @@ export function SettingsView({ user, onUserUpdated }: SettingsViewProps) {
               ].map((svc) => (
                 <div
                   key={svc.name}
-                  className="rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 text-xs"
+                  className="rounded-2xl border border-white/[0.09] bg-[#08163D]/70 p-3.5 text-xs"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="font-bold text-slate-800">{svc.name}</span>
+                    <span className="font-bold text-slate-100">{svc.name}</span>
                     <span
                       className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase ${
                         svc.ok
-                          ? 'bg-emerald-100 text-emerald-700'
-                          : 'bg-rose-100 text-rose-700'
+                          ? 'bg-emerald-500/15 text-emerald-300'
+                          : 'bg-rose-500/15 text-rose-300'
                       }`}
                     >
                       {svc.ok ? 'Online' : 'Down'}
                     </span>
                   </div>
-                  <p className="mt-1 font-mono text-[11px] text-slate-500">{svc.sub}</p>
+                  <p className="mt-1 font-mono text-[11px] text-slate-400">{svc.sub}</p>
                 </div>
               ))}
             </div>
-            <div className="flex flex-wrap gap-3 rounded-2xl border border-slate-100 bg-slate-50 px-4 py-3 text-xs text-slate-600">
+            <div className="flex flex-wrap gap-3 rounded-2xl border border-white/[0.06] bg-[#08163D] px-4 py-3 text-xs text-slate-300">
               <span>
                 AI: <strong>{health.ai.provider}</strong> ({health.ai.model}) •{' '}
                 {health.ai.primary_key_count} key
@@ -364,10 +364,10 @@ export function SettingsView({ user, onUserUpdated }: SettingsViewProps) {
       </div>
 
       {/* API Endpoint Override */}
-      <div className="space-y-3 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+      <div className="space-y-3 rounded-3xl border border-white/[0.09] bg-[#112866] p-6 shadow-sm">
         <div className="flex items-center gap-2">
-          <Server className="h-5 w-5 text-slate-600" />
-          <h2 className="text-base font-extrabold text-slate-900">Server API NARA</h2>
+          <Server className="h-5 w-5 text-slate-300" />
+          <h2 className="text-base font-extrabold text-white">Server API NARA</h2>
         </div>
         <div className="flex flex-col gap-2 sm:flex-row">
           <input
@@ -375,7 +375,7 @@ export function SettingsView({ user, onUserUpdated }: SettingsViewProps) {
             value={apiUrl}
             onChange={(e) => setApiUrl(e.target.value)}
             placeholder="Kosongkan untuk otomatis (origin saat ini)"
-            className="flex-1 rounded-xl border border-slate-300 px-3.5 py-2 font-mono text-xs outline-none focus:border-blue-500"
+            className="flex-1 rounded-xl border border-white/[0.14] px-3.5 py-2 font-mono text-xs outline-none focus:border-blue-500"
           />
           <button
             type="button"
@@ -383,7 +383,7 @@ export function SettingsView({ user, onUserUpdated }: SettingsViewProps) {
               setApiBase(apiUrl);
               setMsg('URL Server API diperbarui.');
             }}
-            className="rounded-xl border border-slate-300 px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50"
+            className="rounded-xl border border-white/[0.14] px-4 py-2 text-xs font-bold text-slate-200 hover:bg-white/[0.06]"
           >
             Terapkan
           </button>

@@ -17,12 +17,13 @@ import urllib.parse
 
 from app.core.config import settings
 from app.core.database import get_session
-from app.education.models import Material
+from app.education.models import Material, UserProgress
 from app.practice.models import Question, PracticeSession
 from app.coding_lab.models import CodingLabSubmission, LabResult
 from app.coding_lab.sandbox import run_python_sandbox
 from app.practice.router import _generate_questions, _default_difficulty
 from app.ai.provider import generate_speech
+from app.materials.book_catalog import textbook_lesson, textbook_lessons
 from app.materials.schemas import MaterialItem
 from app.practice.schemas import (
     QuestionItem,
@@ -284,6 +285,43 @@ async def device_get_profile(
     }
 
 
+@router.get("/book-materials")
+async def device_list_book_materials(
+    device_id: str,
+    x_nara_device_token: str | None = Header(None, alias="X-NARA-Device-Token"),
+    session: AsyncSession = Depends(get_session),
+):
+    require_device_token(device_id, x_nara_device_token)
+    owner = (await session.execute(
+        select(User.education_level, User.grade)
+        .join(DevicePairing, DevicePairing.user_id == User.id)
+        .join(Device, Device.id == DevicePairing.device_id)
+        .where(Device.device_id == device_id, DevicePairing.is_active.is_(True))
+        .limit(1)
+    )).one_or_none()
+    level = ((owner.education_level if owner else None) or "SD").strip().upper()
+    if owner and owner.grade and level in {"SD", "SMP", "SMA", "SMK"}:
+        level = f"{level}-{owner.grade}"
+    return {
+        "device_id": device_id,
+        "education_level": level,
+        "materials": [lesson.payload(include_content=False) for lesson in textbook_lessons(level)],
+    }
+
+
+@router.get("/book-materials/{material_id}")
+async def device_get_book_material(
+    material_id: int,
+    device_id: str,
+    x_nara_device_token: str | None = Header(None, alias="X-NARA-Device-Token"),
+):
+    require_device_token(device_id, x_nara_device_token)
+    lesson = textbook_lesson(material_id)
+    if lesson is None:
+        raise HTTPException(status_code=404, detail="Materi buku tidak ditemukan")
+    return lesson.payload()
+
+
 @router.get("/materials")
 async def device_list_materials(
     device_id: str = Query(...),
@@ -333,6 +371,25 @@ async def device_get_material(
     material = result.scalar_one_or_none()
     if not material:
         raise HTTPException(status_code=404, detail="Material not found")
+
+    # Sinkronkan progres baca materi konsol ke akun siswa yang ter-pair
+    owner_id = (await session.execute(
+        select(DevicePairing.user_id)
+        .join(Device, Device.id == DevicePairing.device_id)
+        .where(Device.device_id == device_id, DevicePairing.is_active.is_(True))
+        .limit(1)
+    )).scalar_one_or_none()
+    if owner_id is not None:
+        existing_prog = (await session.execute(
+            select(UserProgress).where(
+                UserProgress.user_id == owner_id,
+                UserProgress.material_id == material.id,
+            )
+        )).scalar_one_or_none()
+        if existing_prog is None:
+            session.add(UserProgress(user_id=owner_id, material_id=material.id, completed=False))
+            await session.commit()
+
     return {
         "id": material.id,
         "title": material.title,

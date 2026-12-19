@@ -28,3 +28,4 @@ void nara_display_fill(uint16_t color);
 void nara_display_blit_rgb565(int x0, int y0, int x1, int y1, const uint16_t *data);
 void nara_display_draw_text_center(int y, const char *text, int scale, uint16_t fg, uint16_t bg);
 void nara_display_draw_text(int x, int y, const char *text, int scale, uint16_t fg, uint16_t bg);
+void nara_hardware_set_brightness(int percent);

@@ -100,7 +100,7 @@ async def handle_voice_end(device_id: str, payload: dict):
 
 
 def register_voice_events():
-    mqtt_service.register_handler("voice", handle_voice_input)
-    mqtt_service.register_handler("voice_start", handle_voice_start)
-    mqtt_service.register_handler("voice_end", handle_voice_end)
+    mqtt_service.register_handler("device/voice", handle_voice_input)
+    mqtt_service.register_handler("device/voice_start", handle_voice_start)
+    mqtt_service.register_handler("device/voice_end", handle_voice_end)
     logger.info("Voice AI MQTT handlers registered")

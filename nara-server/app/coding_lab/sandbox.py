@@ -5,6 +5,8 @@ Security note: This sandbox relies on Python-level resource limits
 sandbox or firecracker. This implementation follows the documented
 constraint of NOT executing arbitrary code inside FastAPI directly.
 """
+import asyncio
+import signal
 import subprocess
 import tempfile
 import os
@@ -57,22 +59,47 @@ async def run_python_sandbox(
         tmp_path = f.name
 
     total = len(test_cases)
+    proc = None
     try:
         start = time.perf_counter()
-        process = subprocess.run(
-            [sys.executable, tmp_path],
-            capture_output=True,
-            text=True,
-            timeout=timeout_seconds,
+        proc = await asyncio.create_subprocess_exec(
+            sys.executable,
+            tmp_path,
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.PIPE,
             env={"PATH": os.environ.get("PATH", ""), "PYTHONIOENCODING": "utf-8"},
             cwd=tempfile.gettempdir(),
             preexec_fn=_limit_child_process if os.name == "posix" else None,
             start_new_session=True,
         )
+        try:
+            stdout_bytes, stderr_bytes = await asyncio.wait_for(
+                proc.communicate(),
+                timeout=timeout_seconds,
+            )
+        except asyncio.TimeoutError:
+            try:
+                if os.name == "posix" and proc.pid:
+                    os.killpg(proc.pid, signal.SIGKILL)
+                else:
+                    proc.kill()
+            except ProcessLookupError:
+                pass
+            await proc.communicate()
+            return {
+                "result": "timeout",
+                "output": "",
+                "error_message": f"Code execution timed out after {timeout_seconds}s",
+                "passed_count": 0,
+                "total_count": total,
+                "execution_time_ms": timeout_seconds * 1000,
+                "case_results": [],
+            }
+
         elapsed_ms = int((time.perf_counter() - start) * 1000)
 
-        stdout = process.stdout or ""
-        stderr = process.stderr or ""
+        stdout = stdout_bytes.decode("utf-8", errors="replace") if stdout_bytes else ""
+        stderr = stderr_bytes.decode("utf-8", errors="replace") if stderr_bytes else ""
 
         # Parse JSON result line from stdout (last line)
         case_results = []
@@ -94,7 +121,7 @@ async def run_python_sandbox(
         if case_results:
             passed = sum(1 for c in case_results if c.get("passed"))
             result = "passed" if passed == total else "failed"
-        elif process.returncode != 0:
+        elif proc.returncode != 0:
             result = "error"
         elif expected_output:
             output_text = "\n".join(output_lines).strip()

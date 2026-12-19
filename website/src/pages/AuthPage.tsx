@@ -1,10 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
-import { motion } from 'motion/react';
-import { ArrowLeft, CheckCircle2, Loader2, Server, ShieldCheck } from 'lucide-react';
-import { ApiError, getApiBase, naraApi, setApiBase } from '../api/client';
-import { LabelInput } from '../components/bencho/LabelInput';
-import { BackgroundBeams, DualSpotlight } from '../components/ui/MotionPrimitives';
+import {
+  ArrowLeft,
+  ArrowRight,
+  CheckCircle2,
+  Eye,
+  EyeOff,
+  Loader2,
+} from 'lucide-react';
+import { ApiError, naraApi } from '../api/client';
 import type { User } from '../types/nara';
+import './auth-page.css';
 
 interface AuthPageProps {
   initialMode?: 'login' | 'register';
@@ -13,10 +18,10 @@ interface AuthPageProps {
 }
 
 const LEVELS = [
-  { value: 'SD', label: 'SD (Sekolah Dasar)' },
-  { value: 'SMP', label: 'SMP (Sekolah Menengah Pertama)' },
-  { value: 'SMA', label: 'SMA (Sekolah Menengah Atas)' },
-  { value: 'SMK', label: 'SMK (Sekolah Menengah Kejuruan)' },
+  { value: 'SD', label: 'SD', full: 'Sekolah Dasar', grades: [1, 2, 3, 4, 5, 6] },
+  { value: 'SMP', label: 'SMP', full: 'Menengah Pertama', grades: [7, 8, 9] },
+  { value: 'SMA', label: 'SMA', full: 'Menengah Atas', grades: [10, 11, 12] },
+  { value: 'SMK', label: 'SMK', full: 'Kejuruan', grades: [10, 11, 12] },
 ];
 
 export function AuthPage({ initialMode = 'login', onBack, onAuthenticated }: AuthPageProps) {
@@ -24,15 +29,15 @@ export function AuthPage({ initialMode = 'login', onBack, onAuthenticated }: Aut
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPass, setShowPass] = useState(false);
   const [level, setLevel] = useState('SMP');
-  const [grade, setGrade] = useState('');
+  const [grade, setGrade] = useState('7');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
 
-  // Optional API base override
-  const [showApiCfg, setShowApiCfg] = useState(false);
-  const [apiUrl, setApiUrl] = useState(() => getApiBase());
+  const registering = mode === 'register';
+  const selectedLevel = LEVELS.find((item) => item.value === level) ?? LEVELS[1];
 
   // Google Sign-In
   const [googleClientId, setGoogleClientId] = useState('');
@@ -83,9 +88,9 @@ export function AuthPage({ initialMode = 'login', onBack, onAuthenticated }: Aut
         window.google.accounts.id.renderButton(googleBtnRef.current, {
           theme: 'outline',
           size: 'large',
-          width: 340,
+          width: Math.min(400, googleBtnRef.current.clientWidth || 256),
           text: 'continue_with',
-          shape: 'rectangular',
+          shape: 'rect',
         });
       } else if (tries > 20) {
         window.clearInterval(timer);
@@ -101,17 +106,26 @@ export function AuthPage({ initialMode = 'login', onBack, onAuthenticated }: Aut
     setLoading(true);
 
     try {
-      if (mode === 'register') {
+      if (registering) {
+        if (!name.trim()) {
+          setError('Masukkan nama lengkapmu.');
+          return;
+        }
+        if (!grade) {
+          setError('Silakan pilih kelas terlebih dahulu.');
+          return;
+        }
         await naraApi.register({
           name: name.trim(),
           email: email.trim(),
           password,
           education_level: level,
-          grade: grade ? Number(grade) : null,
+          grade: Number(grade),
         });
-        setSuccess('Akun berhasil dibuat! Silakan masuk dengan email dan kata sandi kamu.');
+        setSuccess('Akun berhasil dibuat. Silakan masuk dengan email dan kata sandi kamu.');
         setMode('login');
         setPassword('');
+        setShowPass(false);
       } else {
         const res = await naraApi.login(email.trim(), password);
         const me = res.user || (await naraApi.getMe());
@@ -124,210 +138,108 @@ export function AuthPage({ initialMode = 'login', onBack, onAuthenticated }: Aut
     }
   }
 
-  function handleSaveApiBase() {
-    setApiBase(apiUrl);
-    setSuccess(`URL Server API disimpan: ${apiUrl || 'otomatis (origin saat ini)'}`);
+  function switchMode() {
+    setMode(registering ? 'login' : 'register');
     setError('');
+    setSuccess('');
+    setShowPass(false);
   }
 
   return (
-    <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-[#040711] px-4 py-10">
-      <DualSpotlight />
-      <BackgroundBeams />
-      <div className="pointer-events-none absolute inset-0 nara-dot-grid opacity-30" />
+    <div className="auth-page">
+      <header className="auth-top">
+        <button type="button" className="auth-back" onClick={onBack}><ArrowLeft size={18} aria-hidden="true" /> Beranda</button>
+        <img src="/nara-logo-white.png" alt="NARA" width="89" height="26" />
+      </header>
+      <main className="auth-main">
+        <aside className="auth-art" aria-label="Belajar dengan NARA">
+          <div className="auth-art-copy">
+            <h2>{registering ? <>Belajar bareng<br />NARA.</> : <>Lanjutkan<br />belajarmu.</>}</h2>
+            <p>{registering ? 'Materi koding dan AI sesuai jenjang sekolahmu.' : 'Buka materi, latihan, dan progres dari akunmu.'}</p>
+          </div>
+          <div className="auth-art-stage" aria-hidden="true">
+            <img src="/nara-mascot-v2.webp" alt="" width="650" height="650" />
+            <span className="auth-art-pixels"><i /><i /><i /><i /></span>
+          </div>
+        </aside>
 
-      <motion.div
-        initial={{ opacity: 0, y: 18 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-        className="relative z-10 w-full max-w-md"
-      >
-        <button
-          type="button"
-          onClick={onBack}
-          className="mb-5 inline-flex items-center gap-1.5 text-sm font-semibold text-slate-300 transition hover:text-sky-300"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Kembali ke Beranda
-        </button>
-
-        <div className="rounded-3xl border border-white/15 bg-white/95 p-7 shadow-[0_24px_80px_rgba(0,0,0,0.55)] backdrop-blur-xl sm:p-8">
-          <div className="mb-6 flex flex-col items-center text-center">
-            <img src="/nara-logo-blue.png" alt="NARA" className="mb-3 h-8 w-auto" />
-            <h1 className="text-xl font-extrabold text-slate-900">
-              {mode === 'login' ? 'Masuk ke Dashboard NARA' : 'Buat Akun Siswa NARA'}
-            </h1>
-            <p className="mt-1 text-xs text-slate-500">
-              Satu akun untuk materi web, latihan kuis, dan konsol fisik ESP32-S3.
-            </p>
+        <section className="auth-panel" aria-labelledby="auth-title">
+          <div className="auth-panel-heading">
+            <div>
+              <h1 id="auth-title">{registering ? 'Buat akun NARA' : 'Masuk ke NARA'}</h1>
+              <p>{registering ? 'Pilih kelas agar materi sesuai denganmu.' : 'Masuk untuk membuka materi dan progresmu.'}</p>
+            </div>
+            <img src="/nara-mascot-v2.webp" alt="" width="650" height="650" className="auth-panel-mascot" />
           </div>
 
-          {/* Tabs */}
-          <div className="mb-6 grid grid-cols-2 rounded-xl bg-slate-100 p-1 text-sm font-bold">
-            <button
-              type="button"
-              onClick={() => {
-                setMode('login');
-                setError('');
-              }}
-              className={`rounded-lg py-2 transition ${
-                mode === 'login' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'
-              }`}
-            >
-              Masuk
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setMode('register');
-                setError('');
-                setSuccess('');
-              }}
-              className={`rounded-lg py-2 transition ${
-                mode === 'register' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'
-              }`}
-            >
-              Daftar Baru
-            </button>
-          </div>
+          {error && <p className="auth-notice auth-error" role="alert">{error}</p>}
+          {success && <p className="auth-notice auth-success" role="status"><CheckCircle2 size={19} aria-hidden="true" /> {success}</p>}
 
-          {error && (
-            <div className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700">
-              {error}
+          <form className="auth-form" onSubmit={handleSubmit} aria-busy={loading}>
+            {registering && <div className="auth-field">
+              <label htmlFor="auth-name">Nama lengkap</label>
+              <input id="auth-name" name="name" autoComplete="name" type="text" required value={name} onChange={(e) => setName(e.target.value)} />
+            </div>}
+            <div className="auth-field">
+              <label htmlFor="auth-email">Email</label>
+              <input id="auth-email" name="email" autoComplete={registering ? 'email' : 'username'} type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
             </div>
-          )}
-
-          {success && (
-            <div className="mb-4 flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-medium text-emerald-700">
-              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
-              <span>{success}</span>
-            </div>
-          )}
-
-          <form onSubmit={handleSubmit} className="space-y-3">
-            {mode === 'register' && (
-              <LabelInput
-                field="Nama"
-                label="Nama Lengkap"
-                type="text"
-                required
-                value={name}
-                onChange={setName}
-                corner={16}
-              />
-            )}
-
-            <LabelInput
-              field="Email"
-              label="Email"
-              type="email"
-              required
-              value={email}
-              onChange={setEmail}
-              corner={16}
-            />
-
-            <LabelInput
-              field="Password"
-              label={mode === 'register' ? 'Kata Sandi (min. 8)' : 'Kata Sandi'}
-              type="password"
-              required
-              minLength={mode === 'register' ? 8 : 1}
-              value={password}
-              onChange={setPassword}
-              corner={16}
-            />
-
-            {mode === 'register' && (
-              <div className="grid grid-cols-3 gap-3">
-                <div className="col-span-2">
-                  <label className="mb-1 block text-xs font-bold text-slate-700">
-                    Jenjang Pendidikan
-                  </label>
-                  <select
-                    value={level}
-                    onChange={(e) => setLevel(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
-                  >
-                    {LEVELS.map((l) => (
-                      <option key={l.value} value={l.value}>
-                        {l.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="mb-1 block text-xs font-bold text-slate-700">Kelas</label>
-                  <input
-                    type="number"
-                    min={1}
-                    max={12}
-                    value={grade}
-                    onChange={(e) => setGrade(e.target.value)}
-                    placeholder="Opsional"
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
-                  />
-                </div>
+            <div className="auth-field">
+              <label htmlFor="auth-password">Kata sandi</label>
+              <div className="auth-password">
+                <input id="auth-password" name="password" autoComplete={registering ? 'new-password' : 'current-password'} type={showPass ? 'text' : 'password'} required minLength={registering ? 8 : 1} maxLength={72} aria-describedby={registering ? 'auth-password-note' : undefined} value={password} onChange={(e) => setPassword(e.target.value)} />
+                <button type="button" onClick={() => setShowPass((value) => !value)} aria-label={showPass ? 'Sembunyikan kata sandi' : 'Lihat kata sandi'}>
+                  {showPass ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
+                </button>
               </div>
-            )}
+              {registering && <span className="auth-hint" id="auth-password-note">Minimal 8 karakter.</span>}
+            </div>
 
-            <button
-              type="submit"
-              disabled={loading}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 py-3 text-sm font-bold text-white shadow-md shadow-blue-600/20 transition hover:bg-blue-700 disabled:opacity-60"
-            >
-              {loading && <Loader2 className="h-4 w-4 animate-spin" />}
-              {mode === 'login' ? 'Masuk ke Dashboard' : 'Daftar Akun Siswa'}
+            {registering && <div className="auth-school" data-level={selectedLevel.value}>
+              <fieldset className="auth-choices">
+                <legend>Jenjang sekolah</legend>
+                <div className="auth-levels">
+                  {LEVELS.map((item) => (
+                    <label key={item.value} title={item.full}>
+                      <input type="radio" name="jenjang" value={item.value} checked={level === item.value} onChange={() => {
+                        setLevel(item.value);
+                        if (!item.grades.includes(Number(grade))) setGrade(String(item.grades[0]));
+                      }} />
+                      <span>{item.label}</span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+              <fieldset className="auth-choices">
+                <legend>Kelas</legend>
+                <div className="auth-grades">
+                  {selectedLevel.grades.map((item) => (
+                    <label key={item}>
+                      <input type="radio" name="kelas" value={item} checked={grade === String(item)} onChange={() => setGrade(String(item))} />
+                      <span>{item}</span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            </div>}
+
+            <button type="submit" className="auth-submit" disabled={loading}>
+              {loading && <Loader2 size={17} className="auth-spinner" aria-hidden="true" />}
+              {loading ? 'Memproses…' : registering ? 'Buat akun' : 'Masuk'}
+              {!loading && <ArrowRight size={18} aria-hidden="true" />}
             </button>
           </form>
 
-          {googleClientId && (
-            <div className="mt-5">
-              <div className="relative my-4 flex items-center justify-center">
-                <span className="w-full border-t border-slate-200" />
-                <span className="bg-white px-3 text-[11px] font-semibold text-slate-400">atau</span>
-                <span className="w-full border-t border-slate-200" />
-              </div>
-              <div ref={googleBtnRef} className="flex justify-center" />
-            </div>
-          )}
-
-          {/* Collapsible Server URL Config */}
-          <div className="mt-6 border-t border-slate-100 pt-4">
-            <button
-              type="button"
-              onClick={() => setShowApiCfg((s) => !s)}
-              className="flex items-center gap-1.5 text-xs font-semibold text-slate-400 transition hover:text-slate-600"
-            >
-              <Server className="h-3.5 w-3.5" />
-              {showApiCfg ? 'Sembunyikan pengaturan server' : 'Pengaturan Server API'}
-            </button>
-            {showApiCfg && (
-              <div className="mt-2.5 flex gap-2">
-                <input
-                  type="url"
-                  value={apiUrl}
-                  onChange={(e) => setApiUrl(e.target.value)}
-                  placeholder="https://nara.my.id atau http://localhost:8000"
-                  className="flex-1 rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono text-xs outline-none focus:border-blue-500"
-                />
-                <button
-                  type="button"
-                  onClick={handleSaveApiBase}
-                  className="rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-bold text-white hover:bg-slate-900"
-                >
-                  Simpan
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
-
-        <p className="mt-4 flex items-center justify-center gap-1.5 text-xs text-slate-400">
-          <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
-          Autentikasi aman JWT • Data tersinkron ke server NARA
-        </p>
-      </motion.div>
+          {googleClientId && <div className="auth-google">
+            <p>atau</p>
+            <div ref={googleBtnRef} className="auth-google-slot" />
+          </div>}
+          <p className="auth-switch">
+            {registering ? 'Sudah punya akun?' : 'Belum punya akun?'}{' '}
+            <button type="button" onClick={switchMode} disabled={loading}>{registering ? 'Masuk' : 'Daftar'}</button>
+          </p>
+        </section>
+      </main>
     </div>
   );
 }

@@ -37,6 +37,15 @@ docker compose up -d
 # API docs at http://localhost:8000/docs
 ```
 
+## Buku rujukan di website
+
+Halaman **Belajar → Buku rujukan** memakai PDF di folder `materi/`. Jalankan
+`docker compose up -d --build nara-api` agar image API menyertakan Poppler.
+Compose memasang `../materi` sebagai volume baca-saja. Jika PDF disimpan di
+lokasi lain pada host, atur `NARA_BOOKS_HOST_DIR` ke direktori itu. Untuk
+server yang berjalan tanpa Docker, pasang Poppler dan gunakan
+`NARA_MATERI_DIR` jika lokasi PDF berbeda dari folder proyek.
+
 ## Project Structure
 
 ```

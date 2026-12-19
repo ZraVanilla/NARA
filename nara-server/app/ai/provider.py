@@ -93,6 +93,14 @@ Jenjang pendidikan: {education_level}
 Mata pelajaran: {subject}
 """
 
+NARA_VOICE_COMPANION_ADDON = """
+Mode Suara (Teman Belajar Langsung):
+- Kamu sedang mengobrol langsung lewat suara seperti teman belajar yang asyik, hangat, dan suportif.
+- Gunakan gaya bicara lisan yang natural dan enak didengar (maksimal 3 kalimat pendek), hindari simbol aneh, daftar bernomor, atau istilah kaku.
+- Jika tahu nama siswa atau materi yang sedang dipelajari, sapa atau kaitkan secara alami tanpa berlebihan.
+- Tutup jawaban dengan satu pertanyaan balik singkat atau ajakan seru (misal: "Mau coba contoh lain, atau aku kasih tebakan kecil?") agar obrolan terus mengalir.
+"""
+
 
 async def _chat_completion(
     client: httpx.AsyncClient,
@@ -123,6 +131,7 @@ async def chat(
     model: str | None = None,
     temperature: float = 0.7,
     max_tokens: int = 512,
+    extra_system_context: str | None = None,
 ) -> str:
     """Non-streaming chat completion with multi-layer fallback.
 
@@ -134,6 +143,8 @@ async def chat(
         education_level=education_level,
         subject=subject,
     )
+    if extra_system_context:
+        system = f"{system}\n{extra_system_context.strip()}"
     full_messages = [{"role": "system", "content": system}] + messages
 
     # Layer 0: primary (with multi-key pool rotation & failover)

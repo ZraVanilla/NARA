@@ -10,13 +10,46 @@ from sqlalchemy import select
 
 from app.core.database import AsyncSessionLocal
 from app.ai.models import AIConversation, AIMessage
-from app.ai.provider import chat, transcribe_audio, generate_speech
+from app.ai.provider import (
+    NARA_VOICE_COMPANION_ADDON,
+    chat,
+    transcribe_audio,
+    generate_speech,
+)
+from app.auth.models import User
+from app.education.models import Material, UserProgress
 from app.core.logging import get_logger
 
 logger = get_logger(__name__)
 
 _voice_sessions: dict[str, int] = {}
 _inmemory_history: dict[str, list[dict]] = {}
+
+
+async def _build_companion_context(owner_id: int | None) -> str:
+    parts = [NARA_VOICE_COMPANION_ADDON.strip()]
+    if not owner_id:
+        return "\n".join(parts)
+    try:
+        async with AsyncSessionLocal() as session:
+            user = (await session.execute(
+                select(User).where(User.id == owner_id)
+            )).scalar_one_or_none()
+            if user and user.name:
+                first_name = user.name.strip().split()[0]
+                parts.append(f"Nama panggilan siswa: {first_name}")
+            recent_titles = (await session.execute(
+                select(Material.title)
+                .join(UserProgress, UserProgress.material_id == Material.id)
+                .where(UserProgress.user_id == owner_id)
+                .order_by(UserProgress.updated_at.desc())
+                .limit(2)
+            )).scalars().all()
+            if recent_titles:
+                parts.append(f"Materi terakhir yang sedang dipelajari siswa: {', '.join(recent_titles)}")
+    except Exception as exc:
+        logger.warning("Failed to build voice companion context", error=str(exc))
+    return "\n".join(parts)
 
 
 async def process_voice_input(
@@ -49,10 +82,14 @@ async def process_voice_input(
         }
 
     messages = await _load_history(device_id, text, owner_id, education_level, subject)
+    companion_context = await _build_companion_context(owner_id)
 
     try:
         reply = await chat(
-            messages=messages, education_level=education_level, subject=subject,
+            messages=messages,
+            education_level=education_level,
+            subject=subject,
+            extra_system_context=companion_context,
         )
     except Exception as e:
         logger.error("AI chat failed in voice pipeline", error=str(e))

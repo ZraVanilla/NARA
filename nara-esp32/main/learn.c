@@ -17,16 +17,21 @@
 #include "freertos/task.h"
 
 #define TAG "learn"
-#define API_BASE NARA_API_URL "/api/v1/devices/learn"
+#define LEARN_API_PATH "/api/v1/devices/learn"
 #define LVL_CODING "SMK-10"     /* level soal coding lab (sesuai soal di server) */
 #define DEVICE_PARAM "device_id=" NARA_DEVICE_ID
 #define LVL "SD"
 
+static void build_learn_base(char *out, size_t cap) {
+    const char *base = nara_runtime_api_url();
+    size_t blen = strlen(base);
+    while (blen > 0 && base[blen - 1] == '/') blen--;
+    snprintf(out, cap, "%.*s%s", (int)blen, base, LEARN_API_PATH);
+}
+
 #define W 480
 #define TEXTLINES 22        // baris teks per layar
 #define LINEW 58            // lebar teks per baris (scale 1)
-#define UI_TEXTLINES 7
-#define UI_LINEW 46
 
 static int lmode = -1;      // 1=belajar, 2=latihan
 
@@ -182,6 +187,7 @@ typedef struct {
     int sel;
     char *content;
     char *title;
+    char source_label[112];
     int page;
 } learn_ctx_t;
 
@@ -221,8 +227,10 @@ static void learn_load_list(void) {
     lc.content = NULL;
     lc.title = NULL;
     lc.page = 0;
-    char url[256];
-    snprintf(url, sizeof(url), "%s/materials?%s", API_BASE, DEVICE_PARAM);
+    lc.source_label[0] = '\0';
+    char api_base[192], url[256];
+    build_learn_base(api_base, sizeof(api_base));
+    snprintf(url, sizeof(url), "%s/book-materials?%s", api_base, DEVICE_PARAM);
     char *json = http_request("GET", url, NULL);
     if (!json) {
         learn_show_error("Gagal mengambil materi. Periksa koneksi.");
@@ -230,6 +238,7 @@ static void learn_load_list(void) {
     }
     cJSON *root = cJSON_Parse(json);
     const cJSON *items = root ? cJSON_GetObjectItem(root, "materials") : NULL;
+    const cJSON *level = root ? cJSON_GetObjectItem(root, "education_level") : NULL;
     int n = items ? cJSON_GetArraySize(items) : 0;
     lc.titles = calloc(n ? n : 1, sizeof(char *));
     lc.ids = calloc(n ? n : 1, sizeof(int));
@@ -264,12 +273,13 @@ static void learn_load_list(void) {
     if (n && nara_ui_active()) {
         if (nara_ui_lock()) {
             ui_belajar_set_catalog((const char *const *)lc.titles, lc.count);
+            if (cJSON_IsString(level)) ui_belajar_set_level_label(level->valuestring);
             nara_ui_unlock();
         }
     } else if (n) {
         learn_render_menu();
     } else {
-        learn_show_error("Belum ada materi untuk level ini.");
+        learn_show_error("Belum ada rujukan buku untuk kelas ini.");
     }
     cJSON_Delete(root);
     free(json);
@@ -277,8 +287,9 @@ static void learn_load_list(void) {
 
 static void learn_open_material(void) {
     if (lc.count == 0) return;
-    char url[256];
-    snprintf(url, sizeof(url), "%s/materials/%d?%s", API_BASE, lc.ids[lc.sel], DEVICE_PARAM);
+    char api_base[192], url[256];
+    build_learn_base(api_base, sizeof(api_base));
+    snprintf(url, sizeof(url), "%s/book-materials/%d?%s", api_base, lc.ids[lc.sel], DEVICE_PARAM);
     char *json = http_request("GET", url, NULL);
     if (!json) {
         learn_show_error("Gagal membuka materi. Periksa koneksi.");
@@ -287,7 +298,9 @@ static void learn_open_material(void) {
     cJSON *root = cJSON_Parse(json);
     const cJSON *c = root ? cJSON_GetObjectItem(root, "content") : NULL;
     const cJSON *t = root ? cJSON_GetObjectItem(root, "title") : NULL;
-    if (!cJSON_IsString(c) || !cJSON_IsString(t)) {
+    const cJSON *source = root ? cJSON_GetObjectItem(root, "source_label") : NULL;
+    if (!cJSON_IsString(c) || !cJSON_IsString(t) ||
+        !cJSON_IsString(source) || !source->valuestring[0]) {
         cJSON_Delete(root);
         free(json);
         learn_show_error("Respons materi tidak valid.");
@@ -308,6 +321,7 @@ static void learn_open_material(void) {
     free(lc.title);
     lc.content = new_content;
     lc.title = new_title;
+    snprintf(lc.source_label, sizeof(lc.source_label), "%s", source->valuestring);
     lc.page = 0;
     cJSON_Delete(root);
     free(json);
@@ -452,9 +466,10 @@ static void render_text_block_pages(const char *text, int lines, int y0) {
 
 static void quiz_load(void) {
     quiz_clear();
-    char url[256];
+    char api_base[192], url[256];
+    build_learn_base(api_base, sizeof(api_base));
     snprintf(url, sizeof(url), "%s/practice/questions?%s&question_count=5",
-             API_BASE, DEVICE_PARAM);
+             api_base, DEVICE_PARAM);
     char *json = http_request("GET", url, NULL);
     if (!json) {
         quiz_show_error("Gagal mengambil soal. Periksa koneksi.");
@@ -536,8 +551,9 @@ static void quiz_submit(void) {
     } else if (qc.total_opts > 0) {
         snprintf(answer, sizeof(answer), "%c", 'A' + qc.sel_opt);
     }
-    char url[256], body[24];
-    snprintf(url, sizeof(url), "%s/practice/questions/%d/check?%s", API_BASE, qc.ids[qc.idx], DEVICE_PARAM);
+    char api_base[192], url[256], body[24];
+    build_learn_base(api_base, sizeof(api_base));
+    snprintf(url, sizeof(url), "%s/practice/questions/%d/check?%s", api_base, qc.ids[qc.idx], DEVICE_PARAM);
     snprintf(body, sizeof(body), "{\"answer\":\"%s\"}", answer);
     char *json = http_request("POST", url, body);
     if (!json) {
@@ -575,39 +591,26 @@ static void quiz_submit(void) {
 /* ---------- UI LVGL: render & alur baru (screen ui.c) ---------- */
 
 static void learn_render_content_ui(void) {
-    if (!nara_ui_active()) return;
-    int total_lines = count_wrapped_lines(lc.content, UI_LINEW);
-    int total_pages = total_lines > 0 ? (total_lines + UI_TEXTLINES - 1) / UI_TEXTLINES : 1;
-    if (lc.page >= total_pages) lc.page = total_pages - 1;
-    if (lc.page < 0) lc.page = 0;
+    if (!nara_ui_active() || !nara_ui_lock()) return;
 
-    // Ambil slice halaman saat ini (ui_lines baris, maks ui_linew char/baris).
-    char buf[700];
-    int pos = 0;
-    const char *p = lc.content;
-    for (int i = 0; i < lc.page * UI_TEXTLINES && *p; ) {
-        int k = 0;
-        while (p[k] && p[k] != '\n' && k < UI_LINEW) k++;
-        p += (p[k] == '\n') ? k + 1 : k;
-        i++;
-        if (k == 0 && p[0] == '\0') break;
-    }
-    for (int l = 0; l < UI_TEXTLINES && *p; l++) {
-        int k = 0;
-        while (p[k] && p[k] != '\n' && k < UI_LINEW) k++;
-        if (k == 0) { buf[pos++] = ' '; }
-        else { memcpy(&buf[pos], p, k); pos += k; }
-        if (p[k] == '\n') p += k + 1; else p += k;
-        if (l < UI_TEXTLINES - 1 && *p) buf[pos++] = '\n';
-        if (k == 0 && p[0] == '\0') break;
-    }
-    buf[pos] = '\0';
+    const char *next = lc.content ? lc.content : "";
+    const char *page_text = next;
+    size_t page_length = 0;
+    int total = 0;
+    do {
+        size_t length = ui_belajar_page_length(next);
+        if (total <= lc.page) {
+            page_text = next;
+            page_length = length;
+        }
+        next += length;
+        total++;
+    } while (*next);
 
-    if (nara_ui_lock()) {
-        ui_belajar_set_content(lc.title ? lc.title : "MATERI", buf,
-                               lc.page + 1, total_pages);
-        nara_ui_unlock();
-    }
+    if (lc.page >= total) lc.page = total - 1;
+    ui_belajar_set_source(lc.source_label);
+    ui_belajar_set_content(lc.title, page_text, page_length, lc.page + 1, total);
+    nara_ui_unlock();
 }
 
 static void quiz_render_ui(void) {
@@ -648,8 +651,9 @@ static bool quiz_check_ui(int option_index, bool *correct) {
     } else {
         snprintf(answer, sizeof(answer), "%c", 'A' + option_index);
     }
-    char url[256], body[24];
-    snprintf(url, sizeof(url), "%s/practice/questions/%d/check?%s", API_BASE, qc.ids[qc.idx], DEVICE_PARAM);
+    char api_base[192], url[256], body[24];
+    build_learn_base(api_base, sizeof(api_base));
+    snprintf(url, sizeof(url), "%s/practice/questions/%d/check?%s", api_base, qc.ids[qc.idx], DEVICE_PARAM);
     snprintf(body, sizeof(body), "{\"answer\":\"%s\"}", answer);
     char *json = http_request("POST", url, body);
     if (!json) return false;
@@ -710,11 +714,8 @@ void nara_learn_ui_belajar_open(int material_index) {
 
 void nara_learn_ui_belajar_page(int delta) {
     if (lc.count == 0 || !lc.content) return;
-    int total_lines = count_wrapped_lines(lc.content, UI_LINEW);
-    int total_pages = total_lines > 0 ? (total_lines + UI_TEXTLINES - 1) / UI_TEXTLINES : 1;
     lc.page += delta;
     if (lc.page < 0) lc.page = 0;
-    if (lc.page >= total_pages) lc.page = total_pages - 1;
     learn_render_content_ui();
 }
 
@@ -846,9 +847,10 @@ static void coding_render(void) {
 
 static void coding_load(void) {
     coding_clear();
-    char url[256];
+    char api_base[192], url[256];
+    build_learn_base(api_base, sizeof(api_base));
     snprintf(url, sizeof(url), "%s/coding-questions?%s&limit=5",
-             API_BASE, DEVICE_PARAM);
+             api_base, DEVICE_PARAM);
     char *json = http_request("GET", url, NULL);
     if (!json) {
         coding_show_error("Gagal mengambil soal. Periksa koneksi.");
@@ -919,9 +921,10 @@ static void coding_load(void) {
 
 static bool coding_run_code(const char *code) {
     if (cc.count == 0 || !code || !code[0]) return false;
-    char url[256];
+    char api_base[192], url[256];
+    build_learn_base(api_base, sizeof(api_base));
     snprintf(url, sizeof(url), "%s/coding-questions/%d/check?%s",
-             API_BASE, cc.ids[cc.idx], DEVICE_PARAM);
+             api_base, cc.ids[cc.idx], DEVICE_PARAM);
 
     cJSON *req = cJSON_CreateObject();
     if (!req) return false;

@@ -2,38 +2,113 @@
 
 @layer base {
   :root {
+    --nara-bg: #0b1d4d;
+    --nara-surface-1: #0f255f;
+    --nara-surface-2: #142f75;
+    --nara-surface-3: #1b3b8c;
     --nara-blue: #2563eb;
-    --nara-cyan: #38bdf8;
-    --nara-obsidian: #040711;
-    --nara-navy: #0a1638;
+    --nara-blue-bright: #3b82f6;
+    --nara-cyan: #60a5fa;
+    --nara-obsidian: #08153a;
+    --nara-navy: #0b1d4d;
+    color-scheme: dark;
   }
 
   html {
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     scroll-behavior: smooth;
+    background-color: var(--nara-bg);
+    color: #f1f5f9;
+  }
+
+  body {
+    background-color: var(--nara-bg);
+    color: #f1f5f9;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   code, pre, .font-mono {
     font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
   }
+
+  .font-display {
+    font-family: 'Syne', 'Plus Jakarta Sans', system-ui, sans-serif;
+  }
+
+  .font-editorial {
+    font-family: 'Instrument Serif', Georgia, serif;
+  }
+}
+
+.nara-ambient {
+  background-color: #0b1d4d;
+  background-image:
+    radial-gradient(ellipse 80% 55% at 50% -15%, rgba(59, 130, 246, 0.34), transparent 65%),
+    radial-gradient(ellipse 45% 40% at 88% 12%, rgba(96, 165, 250, 0.16), transparent 60%);
+}
+
+.nara-grid-dark {
+  background-image:
+    radial-gradient(rgba(191, 219, 254, 0.16) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.nara-card {
+  background: linear-gradient(180deg, rgba(20, 47, 117, 0.86) 0%, rgba(12, 31, 82, 0.94) 100%);
+  border: 1px solid rgba(191, 219, 254, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 14px 36px -12px rgba(4, 11, 34, 0.65);
+}
+
+.nara-card-interactive {
+  background: linear-gradient(180deg, rgba(20, 47, 117, 0.84) 0%, rgba(12, 31, 82, 0.92) 100%);
+  border: 1px solid rgba(191, 219, 254, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 12px 30px -12px rgba(4, 11, 34, 0.6);
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms ease,
+    box-shadow 220ms ease,
+    background-color 220ms ease;
+}
+
+.nara-card-interactive:hover {
+  border-color: rgba(96, 165, 250, 0.48);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 18px 40px -12px rgba(30, 86, 240, 0.35);
+  transform: translateY(-2px);
+}
+
+.nara-glass {
+  background: rgba(11, 29, 77, 0.82);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(191, 219, 254, 0.14);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
 .nara-dot-grid {
-  background-image: radial-gradient(rgba(148, 163, 184, 0.16) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px);
   background-size: 26px 26px;
 }
 
 .nara-hero-grid {
   background-image:
-    radial-gradient(circle at 20% 20%, rgba(30, 86, 240, 0.14), transparent 45%),
-    radial-gradient(circle at 80% 10%, rgba(56, 189, 248, 0.14), transparent 40%),
-    linear-gradient(to right, rgba(15, 23, 42, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(15, 23, 42, 0.04) 1px, transparent 1px);
+    radial-gradient(circle at 20% 20%, rgba(37, 99, 235, 0.18), transparent 45%),
+    radial-gradient(circle at 80% 10%, rgba(56, 189, 248, 0.12), transparent 40%),
+    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
   background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
 }
 
 .nara-navy-glow {
-  background: radial-gradient(circle at 50% 0%, #1c3b8a 0%, #0a1638 62%, #060d24 100%);
+  background: radial-gradient(circle at 50% 0%, #16306e 0%, #0b1326 62%, #070b14 100%);
 }
 
 /* Rotating conic border beam (Aceternity / Details.so style) */
@@ -129,11 +204,11 @@
    halo — see the note on .gen. */
 .lbi {
   --font-ui: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-  --fill-on: #0f172a;
-  --fill-slab: #ffffff;
-  --ink: #1e56f0;
-  --ink-3: #475569;
-  --ink-4: #94a3b8;
+  --fill-on: #f1f5f9;
+  --fill-slab: #0c1222;
+  --ink: #3b82f6;
+  --ink-3: #94a3b8;
+  --ink-4: #64748b;
   position: relative;
   font-family: var(--font-ui);
   display: grid;
@@ -321,10 +396,10 @@
    is here is the material. */
 .otp {
   --font-ui: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-  --card: #e2e8f0;
-  --fill-slab: #e2e8f0;
-  --fill-on: #0f172a;
-  --ink: #0f172a;
+  --card: #16337d;
+  --fill-slab: #16337d;
+  --fill-on: #f8fafc;
+  --ink: #f8fafc;
   position: relative;
   font-family: var(--font-ui);
   display: grid;
@@ -442,18 +517,18 @@
    A search icon that becomes a search field, as one object.
    Tokens scoped locally on .sek to match NARA's light surface. */
 .sek {
-  --bg: #f8fafc;
+  --bg: #0b1d4d;
   --font-ui: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-  --g-blur: 10px;
+  --g-blur: 14px;
   --g-sat: 150%;
-  --ink: #0f172a;
-  --ink-2: #1e293b;
-  --ink-3: #475569;
-  --ink-4: #64748b;
-  --ink-5: #94a3b8;
-  --ink-rgb: 15, 23, 42;
-  --pane: rgba(255, 255, 255, 0.9);
-  --pane-edge: #cbd5e1;
+  --ink: #f8fafc;
+  --ink-2: #e2e8f0;
+  --ink-3: #cbd5e1;
+  --ink-4: #94a3b8;
+  --ink-5: #64748b;
+  --ink-rgb: 248, 250, 252;
+  --pane: rgba(18, 42, 106, 0.92);
+  --pane-edge: rgba(191, 219, 254, 0.18);
 
   position: relative;
   display: grid;

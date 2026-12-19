@@ -14,6 +14,9 @@ class _InMemoryRedis:
     def _expired(self, exp: float | None) -> bool:
         return exp is not None and time.monotonic() >= exp
 
+    async def ping(self) -> bool:
+        return True
+
     async def get(self, key: str) -> str | None:
         item = self._kv.get(key)
         if not item:

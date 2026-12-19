@@ -15,6 +15,7 @@ import tempfile
 
 from fastapi import APIRouter, Depends, Header, HTTPException
 from pydantic import BaseModel
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_session
@@ -23,6 +24,7 @@ from app.ai.provider import generate_speech, transcribe_audio, vision_chat
 from app.core.logging import get_logger
 from app.devices.auth import require_device_token
 from app.devices.learn import _resolve_device_level
+from app.devices.models import Device, DevicePairing
 
 logger = get_logger(__name__)
 
@@ -75,12 +77,20 @@ async def device_voice(
     if not level:
         level = await _resolve_device_level(session, data.device_id)
 
+    owner_id = (await session.execute(
+        select(DevicePairing.user_id)
+        .join(Device, Device.id == DevicePairing.device_id)
+        .where(Device.device_id == data.device_id, DevicePairing.is_active.is_(True))
+        .limit(1)
+    )).scalar_one_or_none()
+
     try:
         result = await process_voice_input(
             device_id=data.device_id,
             audio_base64=data.audio,
             education_level=level or "SD",
             subject=data.subject or "informatika",
+            owner_id=owner_id,
         )
     except Exception as e:
         logger.error("Voice pipeline error", device_id=data.device_id, error=str(e))

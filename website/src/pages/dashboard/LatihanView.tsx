@@ -3,14 +3,15 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  ClipboardCheck,
   Loader2,
   Play,
   RotateCcw,
-  Trophy,
   XCircle,
   Youtube,
 } from 'lucide-react';
 import { ApiError, naraApi } from '../../api/client';
+import { ActivityHeader } from './ActivityHeader';
 import type {
   PracticeSessionListItem,
   PracticeSessionResult,
@@ -21,6 +22,8 @@ import type {
 
 interface LatihanViewProps {
   user: User;
+  onAskTutor: (prompt: string) => void;
+  onOpenMaterial: (materialId: number) => void;
 }
 
 const LEVELS = ['SD', 'SMP', 'SMA', 'SMK'];
@@ -36,8 +39,8 @@ function extractYouTubeEmbed(video: YouTubeVideo): string | null {
   return null;
 }
 
-export function LatihanView({ user }: LatihanViewProps) {
-  const [level, setLevel] = useState(user.education_level || 'SD');
+export function LatihanView({ user, onAskTutor, onOpenMaterial }: LatihanViewProps) {
+  const [level, setLevel] = useState(user.education_level?.split('-')[0] || 'SD');
   const [count, setCount] = useState(10);
   const [starting, setStarting] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -130,327 +133,124 @@ export function LatihanView({ user }: LatihanViewProps) {
     setCurrentIdx(0);
   }
 
-  // --- Result View ---
   if (result) {
-    const wrongAnswers = (result.answers || []).filter((a) => !a.is_correct);
+    const wrongAnswers = (result.answers || []).filter((answer) => !answer.is_correct);
     return (
-      <div className="space-y-6">
-        <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-          <div className="flex flex-col items-center text-center">
-            <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-50 text-amber-500">
-              <Trophy className="h-7 w-7" />
-            </div>
-            <h2 className="text-2xl font-extrabold text-slate-900">Latihan Selesai!</h2>
-            <p className="mt-1 text-sm text-slate-500">
-              Kamu menjawab benar <strong>{result.correct_count}</strong> dari{' '}
-              <strong>{result.total_questions}</strong> soal.
-            </p>
-            <div className="mt-4 text-5xl font-black text-blue-600">
-              {Math.round(result.percentage)}%
-            </div>
-            <button
-              type="button"
-              onClick={resetQuiz}
-              className="mt-6 inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-blue-700"
-            >
-              <RotateCcw className="h-4 w-4" />
-              Mulai Latihan Lagi
-            </button>
+      <div className="dash-activity-page">
+        <div className="dash-quiz-result">
+          <div>
+            <h1>Latihan selesai!</h1>
+            <p>{result.correct_count} dari {result.total_questions} soal kamu jawab dengan benar.</p>
+            <button type="button" className="dash-primary" onClick={resetQuiz}><RotateCcw size={17} aria-hidden="true" /> Mulai latihan lagi</button>
           </div>
+          <div className="dash-quiz-score"><img src="/nara-mascot-v2.webp" alt="" width="650" height="650" /><strong>{Math.round(result.percentage)}%</strong></div>
         </div>
 
-        {/* Pembahasan Jawaban Salah */}
-        <div className="space-y-4">
-          <h3 className="text-lg font-extrabold text-slate-900">
-            {wrongAnswers.length === 0
-              ? 'Sempurna! Semua jawaban kamu benar 🎉'
-              : `Pembahasan Jawaban yang Salah (${wrongAnswers.length})`}
-          </h3>
-
-          {wrongAnswers.map((ans) => {
-            const qObj = questions.find((q) => q.id === ans.question_id);
-            const vid = videosByQ[ans.question_id];
-            const embedUrl = vid ? extractYouTubeEmbed(vid) : null;
-            return (
-              <div
-                key={ans.question_id}
-                className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
-              >
-                <p className="text-sm font-bold text-slate-900">
-                  {qObj?.question_text || `Soal #${ans.question_id}`}
-                </p>
-
-                <div className="mt-3 flex flex-wrap gap-3 text-xs font-bold">
-                  <span className="inline-flex items-center gap-1.5 rounded-lg bg-rose-50 px-3 py-1.5 text-rose-700 line-through">
-                    <XCircle className="h-3.5 w-3.5 no-underline" />
-                    Jawabanmu: {ans.user_answer || '(kosong)'}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-50 px-3 py-1.5 text-emerald-700">
-                    <CheckCircle2 className="h-3.5 w-3.5" />
-                    Jawaban Benar: {ans.correct_answer}
-                  </span>
-                </div>
-
-                {ans.explanation && (
-                  <p className="mt-3 rounded-xl bg-slate-50 p-3.5 text-xs leading-relaxed text-slate-700">
-                    <strong className="text-slate-900">Penjelasan:</strong> {ans.explanation}
-                  </p>
-                )}
-
-                {embedUrl && vid && (
-                  <div className="mt-4">
-                    <p className="mb-2 flex items-center gap-1.5 text-xs font-bold text-rose-600">
-                      <Youtube className="h-4 w-4" />
-                      Video Pembelajaran Terkait: {vid.title}
-                    </p>
-                    <div className="aspect-video w-full max-w-md overflow-hidden rounded-xl border border-slate-200 bg-slate-900">
-                      <iframe
-                        src={embedUrl}
-                        title={vid.title}
-                        className="h-full w-full"
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                        allowFullScreen
-                      />
-                    </div>
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      </div>
-    );
-  }
-
-  // --- Active Quiz View ---
-  if (sessionId != null && questions.length > 0) {
-    const q = questions[currentIdx];
-    const selectedVal = answers[q.id] || '';
-    const answeredCount = Object.values(answers).filter((v) => v.trim() !== '').length;
-
-    return (
-      <div className="mx-auto max-w-3xl space-y-5">
-        <div className="flex items-center justify-between">
-          <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-blue-700">
-            Soal {currentIdx + 1} / {questions.length}
-          </span>
-          <span className="text-xs font-semibold text-slate-500">
-            Terjawab: {answeredCount}/{questions.length}
-          </span>
-        </div>
-
-        {/* Progress Bar */}
-        <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200">
-          <div
-            className="h-full rounded-full bg-blue-600 transition-all"
-            style={{ width: `${((currentIdx + 1) / questions.length) * 100}%` }}
-          />
-        </div>
-
-        <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-          <div className="mb-3 flex items-center gap-2 text-[11px] font-bold uppercase text-slate-400">
-            <span>{q.question_type.replace('_', ' ')}</span>
-            <span>•</span>
-            <span>{q.difficulty}</span>
-            <span>•</span>
-            <span>{q.points} poin</span>
-          </div>
-
-          <h2 className="text-lg font-extrabold leading-relaxed text-slate-900">
-            {q.question_text}
+        <section aria-labelledby="quiz-review-title">
+          <h2 className="dash-section-title" id="quiz-review-title">
+            {wrongAnswers.length ? `Pembahasan Jawaban yang Salah (${wrongAnswers.length})` : 'Semua jawabanmu benar'}
           </h2>
-
-          {/* Answer Input Area */}
-          <div className="mt-6 space-y-2.5">
-            {q.options && Object.keys(q.options).length > 0 ? (
-              Object.entries(q.options).map(([key, text]) => {
-                const isSelected = selectedVal === key;
-                return (
-                  <button
-                    key={key}
-                    type="button"
-                    onClick={() => setAnswers((prev) => ({ ...prev, [q.id]: key }))}
-                    className={`flex w-full items-center gap-3 rounded-2xl border-2 px-4 py-3.5 text-left text-sm font-semibold transition ${
-                      isSelected
-                        ? 'border-blue-600 bg-blue-50 text-blue-900'
-                        : 'border-slate-200 bg-white text-slate-700 hover:border-blue-300'
-                    }`}
-                  >
-                    <span
-                      className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-xs font-extrabold ${
-                        isSelected ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600'
-                      }`}
-                    >
-                      {key}
-                    </span>
-                    <span>{text}</span>
-                  </button>
-                );
-              })
-            ) : q.question_type === 'true_false' ? (
-              <div className="grid grid-cols-2 gap-3">
-                {['Benar', 'Salah'].map((opt) => (
-                  <button
-                    key={opt}
-                    type="button"
-                    onClick={() => setAnswers((prev) => ({ ...prev, [q.id]: opt }))}
-                    className={`rounded-2xl border-2 py-4 text-sm font-extrabold transition ${
-                      selectedVal === opt
-                        ? 'border-blue-600 bg-blue-50 text-blue-700'
-                        : 'border-slate-200 bg-white text-slate-700 hover:border-blue-300'
-                    }`}
-                  >
-                    {opt}
-                  </button>
-                ))}
-              </div>
-            ) : (
-              <input
-                type="text"
-                value={selectedVal}
-                onChange={(e) => setAnswers((prev) => ({ ...prev, [q.id]: e.target.value }))}
-                placeholder="Ketik jawaban singkatmu di sini..."
-                className="w-full rounded-2xl border-2 border-slate-200 px-4 py-3.5 text-sm outline-none focus:border-blue-600"
-              />
-            )}
+          <div className="dash-quiz-reviews">
+            {wrongAnswers.map((answer) => {
+              const question = questions.find((item) => item.id === answer.question_id);
+              const video = videosByQ[answer.question_id];
+              const embed = video && extractYouTubeEmbed(video);
+              return (
+                <article key={answer.question_id} className="dash-paper dash-review">
+                  <h3>{question?.question_text || `Soal #${answer.question_id}`}</h3>
+                  <div className="dash-review-answers">
+                    <span data-answer="incorrect"><XCircle size={16} aria-hidden="true" /> Jawabanmu: {answer.user_answer || '(kosong)'}</span>
+                    <span data-answer="correct"><CheckCircle2 size={16} aria-hidden="true" /> Jawaban benar: {answer.correct_answer}</span>
+                  </div>
+                  {answer.explanation && <p>{answer.explanation}</p>}
+                  {question && <div className="dash-action-row">
+                    {question.material_id > 0 && <button type="button" className="dash-secondary" onClick={() => onOpenMaterial(question.material_id)}>Buka materi</button>}
+                    <button type="button" className="dash-secondary" onClick={() => onAskTutor(`Bantu aku memahami soal ini: ${question.question_text}\nJawabanku: ${answer.user_answer || '(kosong)'}\nJawaban benar: ${answer.correct_answer}`)}>Tanya Tutor AI</button>
+                  </div>}
+                  {embed && video && <div className="dash-review-video">
+                    <p><Youtube size={17} aria-hidden="true" /> {video.title}</p>
+                    <iframe src={embed} title={video.title} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen />
+                  </div>}
+                </article>
+              );
+            })}
           </div>
-
-          <div className="mt-7 flex items-center justify-between border-t border-slate-100 pt-5">
-            <button
-              type="button"
-              disabled={currentIdx === 0}
-              onClick={() => setCurrentIdx((i) => Math.max(0, i - 1))}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-4 py-2.5 text-xs font-bold text-slate-600 transition hover:bg-slate-50 disabled:opacity-40"
-            >
-              <ChevronLeft className="h-4 w-4" />
-              Sebelumnya
-            </button>
-
-            {currentIdx < questions.length - 1 ? (
-              <button
-                type="button"
-                onClick={() => setCurrentIdx((i) => Math.min(questions.length - 1, i + 1))}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-5 py-2.5 text-xs font-bold text-white transition hover:bg-blue-700"
-              >
-                Selanjutnya
-                <ChevronRight className="h-4 w-4" />
-              </button>
-            ) : (
-              <button
-                type="button"
-                disabled={submitting}
-                onClick={handleSubmit}
-                className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-bold text-white transition hover:bg-emerald-700 disabled:opacity-60"
-              >
-                {submitting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                Selesai &amp; Lihat Nilai
-              </button>
-            )}
-          </div>
-        </div>
+        </section>
       </div>
     );
   }
 
-  // --- Setup View ---
-  return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-extrabold text-slate-900">Mode Latihan — Kuis Adaptif</h1>
-        <p className="text-sm text-slate-500">
-          Uji pemahaman Koding &amp; AI lengkap dengan pembahasan dan rekomendasi video YouTube.
-        </p>
-      </div>
+  if (sessionId != null && questions.length > 0) {
+    const question = questions[currentIdx];
+    const selectedAnswer = answers[question.id] || '';
+    const answeredCount = Object.values(answers).filter((answer) => answer.trim() !== '').length;
+    const options = question.options && Object.keys(question.options).length ? Object.entries(question.options) : null;
 
-      {error && (
-        <div className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
-          {error}
-        </div>
-      )}
+    function choose(answer: string) {
+      setAnswers((previous) => ({ ...previous, [question.id]: answer }));
+    }
 
-      <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-        <div className="grid gap-6 md:grid-cols-2">
-          <div>
-            <label className="mb-2 block text-xs font-bold text-slate-700">Pilih Jenjang Soal</label>
-            <div className="grid grid-cols-4 gap-2">
-              {LEVELS.map((lv) => (
-                <button
-                  key={lv}
-                  type="button"
-                  onClick={() => setLevel(lv)}
-                  className={`rounded-xl py-2.5 text-xs font-extrabold transition ${
-                    level === lv
-                      ? 'bg-blue-600 text-white shadow-sm'
-                      : 'border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
-                  }`}
-                >
-                  {lv}
-                </button>
-              ))}
-            </div>
+    return (
+      <div className="dash-activity-page dash-quiz-active">
+        <section className="dash-paper dash-quiz-question" aria-labelledby="quiz-question-title">
+          <div className="dash-quiz-progress">
+            <span>Soal {currentIdx + 1} dari {questions.length}</span><span>{answeredCount} terjawab</span>
+            <progress value={answeredCount} max={questions.length} aria-label="Jumlah soal terjawab" />
           </div>
-
-          <div>
-            <label className="mb-2 block text-xs font-bold text-slate-700">Jumlah Soal</label>
-            <div className="grid grid-cols-3 gap-2">
-              {[5, 10, 15].map((n) => (
-                <button
-                  key={n}
-                  type="button"
-                  onClick={() => setCount(n)}
-                  className={`rounded-xl py-2.5 text-xs font-extrabold transition ${
-                    count === n
-                      ? 'bg-blue-600 text-white shadow-sm'
-                      : 'border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
-                  }`}
-                >
-                  {n} Soal
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        <button
-          type="button"
-          disabled={starting}
-          onClick={handleStart}
-          className="mt-6 inline-flex items-center gap-2 rounded-xl bg-blue-600 px-6 py-3 text-sm font-bold text-white shadow-md shadow-blue-600/20 transition hover:bg-blue-700 disabled:opacity-60"
-        >
-          {starting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Play className="h-4 w-4" />}
-          Mulai Sesi Latihan
-        </button>
-      </div>
-
-      {/* History */}
-      {history.length > 0 && (
-        <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-          <h2 className="mb-4 text-base font-extrabold text-slate-900">Riwayat Latihan Terakhir</h2>
-          <div className="divide-y divide-slate-100">
-            {history.slice(0, 6).map((item) => (
-              <div key={item.id} className="flex items-center justify-between py-3 text-xs">
-                <div>
-                  <p className="font-bold text-slate-800">
-                    Jenjang {item.education_level || 'Umum'} • {item.total_questions} soal
-                  </p>
-                  <p className="text-slate-400">
-                    {new Date(item.created_at).toLocaleString('id-ID')}
-                  </p>
-                </div>
-                <span
-                  className={`rounded-full px-3 py-1 font-extrabold ${
-                    item.percentage >= 75
-                      ? 'bg-emerald-50 text-emerald-700'
-                      : 'bg-amber-50 text-amber-700'
-                  }`}
-                >
-                  {Math.round(item.percentage)}% ({item.correct_count}/{item.total_questions})
-                </span>
+          <div className="dash-quiz-question-body">
+            <p>{question.points} poin · {question.difficulty}</p>
+            <h1 id="quiz-question-title">{question.question_text}</h1>
+            {options ? (
+              <div className="dash-quiz-options" role="group" aria-label="Pilihan jawaban">
+                {options.map(([key, text]) => <button key={key} type="button" className="dash-choice" aria-pressed={selectedAnswer === key} onClick={() => choose(key)}><span>{key}</span>{text}</button>)}
               </div>
-            ))}
+            ) : question.question_type === 'true_false' ? (
+              <div className="dash-quiz-options dash-binary" role="group" aria-label="Pilihan jawaban">
+                {['Benar', 'Salah'].map((choice) => <button key={choice} type="button" className="dash-choice" aria-pressed={selectedAnswer === choice} onClick={() => choose(choice)}>{choice}</button>)}
+              </div>
+            ) : <input className="dash-answer-input" type="text" value={selectedAnswer} onChange={(event) => choose(event.target.value)} placeholder="Ketik jawabanmu" aria-label="Jawaban singkat" />}
+            {error && <p className="dash-notice-error" role="alert">{error}</p>}
+            <footer className="dash-quiz-controls">
+              <button type="button" className="dash-secondary" disabled={currentIdx === 0} onClick={() => setCurrentIdx((index) => index - 1)}><ChevronLeft size={17} aria-hidden="true" /> Sebelumnya</button>
+              {currentIdx < questions.length - 1 ? (
+                <button type="button" className="dash-primary" onClick={() => setCurrentIdx((index) => index + 1)}>Selanjutnya <ChevronRight size={17} aria-hidden="true" /></button>
+              ) : (
+                <button type="button" className="dash-primary" disabled={submitting} onClick={handleSubmit}>
+                  {submitting && <Loader2 size={16} className="motion-safe:animate-spin" aria-hidden="true" />} Selesai &amp; Lihat Nilai
+                </button>
+              )}
+            </footer>
           </div>
-        </div>
-      )}
+        </section>
+      </div>
+    );
+  }
+
+  return (
+    <div className="dash-activity-page">
+      <ActivityHeader title="Latihan" description="Uji pemahamanmu lalu baca pembahasan setelah menjawab." tone="lilac" icon={ClipboardCheck} />
+      {error && <p className="dash-notice-error" role="alert">{error}</p>}
+      <div className="dash-quiz-grid">
+        <section className="dash-paper dash-quiz-setup" aria-labelledby="quiz-setup-title">
+          <h2 id="quiz-setup-title">Siapkan kuis</h2>
+          <fieldset><legend>Jenjang soal</legend><div className="dash-choice-row">
+            {LEVELS.map((item) => <button key={item} type="button" className="dash-choice" data-level={item} aria-pressed={level === item} onClick={() => setLevel(item)}>{item}</button>)}
+          </div></fieldset>
+          <fieldset><legend>Jumlah soal</legend><div className="dash-choice-row">
+            {[5, 10, 15].map((item) => <button key={item} type="button" className="dash-choice" aria-pressed={count === item} onClick={() => setCount(item)}>{item} soal</button>)}
+          </div></fieldset>
+          <button type="button" className="dash-primary" disabled={starting} onClick={handleStart}>
+            {starting ? <Loader2 size={17} className="motion-safe:animate-spin" aria-hidden="true" /> : <Play size={17} aria-hidden="true" />} Mulai Sesi Latihan
+          </button>
+        </section>
+        <section className="dash-paper dash-quiz-history" aria-labelledby="quiz-history-title">
+          <h2 id="quiz-history-title">Riwayat latihan</h2>
+          {history.length ? <ul>{history.slice(0, 6).map((item) => <li key={item.id}>
+            <div><strong>{item.education_level || 'Umum'} · {item.total_questions} soal</strong><p>{new Date(item.created_at).toLocaleString('id-ID')}</p></div>
+            <span data-passed={item.percentage >= 75}>{Math.round(item.percentage)}%</span>
+          </li>)}</ul> : <p>Nilai dari kuis yang sudah kamu selesaikan akan muncul di sini.</p>}
+        </section>
+      </div>
     </div>
   );
 }

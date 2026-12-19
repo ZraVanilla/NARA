@@ -157,6 +157,15 @@ static void draw_text_center(int y, const char *text, int scale, uint16_t fg, ui
     draw_text(x, y, text, scale, fg, bg);
 }
 
+void nara_hardware_set_brightness(int percent) {
+    if (percent < 10) percent = 10;
+    if (percent > 100) percent = 100;
+#if NARA_LCD_BACKLIGHT >= 0
+    gpio_set_level(NARA_LCD_BACKLIGHT, percent > 15 ? 1 : 0);
+#endif
+    ESP_LOGI(TAG, "Display brightness set to %d%%", percent);
+}
+
 void nara_display_status(const char *line1, const char *line2, const char *line3) {
     if (!display_ready || lvgl_owns_display) return;
     lcd_enter();

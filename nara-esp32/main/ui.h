@@ -1,6 +1,7 @@
 #pragma once
 
 #include <stdbool.h>
+#include <stddef.h>
 #include <stdint.h>
 
 #include "lvgl.h"
@@ -19,7 +20,6 @@ typedef enum {
     UI_SCREEN_CODING,
     UI_SCREEN_VOICE,
     UI_SCREEN_PAIRING,
-    UI_SCREEN_FOCUS,
     UI_SCREEN_PROFILE,
     UI_SCREEN_COUNT
 } ui_screen_id_t;
@@ -29,7 +29,6 @@ typedef enum {
     UI_MODE_LATIHAN,
     UI_MODE_VOICE,
     UI_MODE_CODING,
-    UI_MODE_FOCUS,
     UI_MODE_PROFILE,
     UI_MODE_SETTING
 } ui_mode_id_t;
@@ -69,13 +68,26 @@ void ui_handle_key_right(void);
 void ui_handle_key_back(void);
 
 /* Update dynamic screen content. Call while holding the LVGL port lock. */
-void ui_belajar_set_content(const char *title, const char *summary,
+/* Byte length of one rendered page, with breaks at UTF-8 character boundaries. */
+size_t ui_belajar_page_length(const char *text);
+void ui_belajar_set_source(const char *source_label);
+void ui_belajar_set_content(const char *title, const char *summary, size_t length,
                              int page, int total_pages);
+void ui_belajar_set_illustration_rgb565(const uint8_t *rgb565, uint16_t width, uint16_t height);
+void ui_belajar_zoom_show_rgb565(const uint8_t *rgb565, uint16_t width, uint16_t height);
 void ui_belajar_set_catalog(const char *const titles[], int count);
+void ui_belajar_set_level_label(const char *level_label);
+void ui_belajar_mark_completed(int material_index, bool done);
 void ui_belajar_show_loading(const char *message);
 void ui_belajar_show_error(const char *message);
+void ui_belajar_video_set_info(const char *chapter, const char *video_title,
+                               const char *status_text, int index, int total);
+void ui_belajar_video_set_playback(bool paused, int pos_sec, int index, int total);
+void ui_belajar_video_update_frame(const uint8_t *rgb565, uint16_t width, uint16_t height);
+void ui_belajar_video_close(void);
 void ui_latihan_set_question(const char *question, const char *const options[4],
                               int question_index, int total_questions);
+void ui_latihan_set_blitz_hud(bool active, int sec_left, int combo, int score, int highscore);
 void ui_latihan_show_loading(const char *message);
 void ui_latihan_show_error(const char *message);
 void ui_latihan_show_feedback(bool correct);
@@ -94,10 +106,11 @@ void ui_voice_show_error(const char *message);
 void ui_companion_show_speak(const char *title, const char *text);
 void ui_companion_hide_speak(void);
 void ui_pairing_set_code(const char *code);
-void ui_pairing_set_status(const char *wifi, const char *mqtt);
 void ui_setting_set_device_info(const char *device_id, const char *firmware);
 void ui_profile_set_stats(const char *level, int xp, int streak_days);
 void ui_profile_set_user(const char *name, const char *level, int xp, int streak_days);
+void ui_profile_unlock_badge(int badge_idx, const char *toast_msg);
+void ui_island_toast(const char *msg);
 void ui_wifi_set_connecting(const char *ssid, const char *status_text);
 void ui_wifi_set_provisioning(const char *ap_ssid, const char *ip_addr);
 
@@ -134,7 +147,18 @@ bool on_mode_selected(int mode);
 void on_belajar_select(int material_index);
 void on_belajar_retry(void);
 void on_belajar_page(int delta);
+void on_belajar_speak(const char *page_text);
+void on_belajar_ask_ai(const char *chapter_title, const char *page_text);
+void on_belajar_illus_zoom(void);
+void on_belajar_complete(int material_index);
+void on_profile_level_changed(const char *new_level);
+void on_belajar_video_open(const char *chapter_title, int material_index);
+void on_belajar_video_nav(int delta);
+void on_belajar_video_pause_toggle(void);
+void on_belajar_video_seek(int delta_sec);
+void on_belajar_video_close(void);
 void on_latihan_answer(int option_index);
+void on_latihan_blitz_toggle(bool start);
 void on_coding_run(const char *code);
 void on_coding_next(void);
 bool on_result_action(bool coding, ui_result_action_t action);
@@ -143,7 +167,9 @@ void on_voice_action(bool vision);
 void on_camera_preview_toggle(bool active);
 void on_setting_action(int action);
 void on_setting_volume_changed(int volume);
+void on_setting_brightness_changed(int brightness);
 void on_setting_test_speaker(void);
+void on_music_control(bool playing, int track_idx);
 
 #ifdef __cplusplus
 }

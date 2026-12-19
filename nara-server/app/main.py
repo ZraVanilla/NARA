@@ -11,6 +11,7 @@ from app.core.logging import setup_logging
 from app.auth.router import router as auth_router
 from app.users.router import router as users_router
 from app.materials.router import router as materials_router
+from app.materials.book_reader import router as book_reader_router
 from app.progress.router import router as progress_router
 from app.practice.router import router as practice_router
 from app.devices.router import router as devices_router
@@ -20,6 +21,7 @@ from app.ai.router import router as ai_router
 from app.websocket.router import router as ws_router
 from app.coding_lab.router import router as coding_lab_router
 from app.admin.router import router as admin_router
+from app.media.router import router as media_router
 from app.auth.models import User  # noqa: F401
 from app.education.models import Material, UserProgress  # noqa: F401
 from app.practice.models import Question, PracticeSession, PracticeAnswer  # noqa: F401
@@ -64,6 +66,7 @@ app.add_middleware(
 app.include_router(auth_router)
 app.include_router(users_router)
 app.include_router(materials_router)
+app.include_router(book_reader_router)
 app.include_router(progress_router)
 app.include_router(practice_router)
 app.include_router(devices_router)
@@ -73,6 +76,7 @@ app.include_router(ai_router)
 app.include_router(ws_router)
 app.include_router(coding_lab_router)
 app.include_router(admin_router)
+app.include_router(media_router)
 
 
 @app.get("/health")

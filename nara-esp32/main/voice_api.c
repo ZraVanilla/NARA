@@ -16,13 +16,42 @@
 #include "freertos/task.h"
 
 #define TAG "voice"
-#define VOICE_URL NARA_API_URL "/api/v1/devices/voice"
-#define VISION_URL NARA_API_URL "/api/v1/devices/vision"
-#define SPEAK_URL NARA_API_URL "/api/v1/devices/learn/speak"
+#define VOICE_PATH "/api/v1/devices/voice"
+#define VISION_PATH "/api/v1/devices/vision"
+#define SPEAK_PATH "/api/v1/devices/learn/speak"
 #define SAMPLE_RATE 16000
+
+static void build_api_url(char *out, size_t cap, const char *path) {
+    const char *base = nara_runtime_api_url();
+    size_t blen = strlen(base);
+    while (blen > 0 && base[blen - 1] == '/') blen--;
+    snprintf(out, cap, "%.*s%s", (int)blen, base, path);
+}
 
 static SemaphoreHandle_t playback_mutex;
 static volatile int s_speaker_volume = 80; /* 0..100% */
+static volatile bool s_last_had_speech = false;
+
+bool voice_api_last_had_speech(void) {
+    return s_last_had_speech;
+}
+
+void voice_api_play_chime(bool listen_start) {
+    const int n = SAMPLE_RATE / 7; /* ~142 ms dual-tone chime */
+    int16_t *buf = malloc((size_t)n * sizeof(int16_t));
+    if (!buf) return;
+    const float f1 = listen_start ? 660.0f : 740.0f;
+    const float f2 = listen_start ? 880.0f : 587.0f;
+    const int half = n / 2;
+    for (int i = 0; i < n; ++i) {
+        float t = (float)i / (float)SAMPLE_RATE;
+        float freq = (i < half) ? f1 : f2;
+        float env = (i < 160) ? ((float)i / 160.0f) : ((n - i < 320) ? ((float)(n - i) / 320.0f) : 1.0f);
+        buf[i] = (int16_t)(sinf(2.0f * 3.14159265f * freq * t) * 11000.0f * env);
+    }
+    voice_api_play_pcm(buf, (size_t)n * sizeof(int16_t));
+    free(buf);
+}
 
 void voice_api_set_volume(int percent) {
     if (percent < 0) percent = 0;
@@ -159,12 +188,13 @@ static void *audio_alloc(size_t size) {
 }
 
 bool voice_api_record(int seconds, uint8_t **out_wav, size_t *out_wav_len) {
-    if (seconds < 1 || seconds > 10) seconds = 7; // Default 7s batas maksimum
+    if (seconds < 1 || seconds > 12) seconds = 10; // Default 10s batas maksimum
     size_t total = (size_t)seconds * SAMPLE_RATE;
     int32_t *samples = (int32_t *)audio_alloc(total * sizeof(int32_t));
     if (!samples) return false;
 
     s_record_stop_requested = false;
+    s_last_had_speech = false;
     size_t got = 0;
 
     // Parameter Smart Voice Activity Detection (VAD)
@@ -219,6 +249,7 @@ bool voice_api_record(int seconds, uint8_t **out_wav, size_t *out_wav_len) {
     if (s_record_stop_requested) {
         ESP_LOGI(TAG, "Perekaman dihentikan lebih awal oleh pengguna.");
     }
+    s_last_had_speech = speech_detected;
 
     if (got < SAMPLE_RATE / 4) { // Terlalu singkat / mic mati
         ESP_LOGW(TAG, "Record gagal: hanya %u sampel, butuh >= %u (cek INMP441/L-R)",
@@ -390,14 +421,18 @@ static bool ask_common(const uint8_t *wav, size_t wav_len, const char *image_b64
 bool voice_api_ask(const uint8_t *wav, size_t wav_len,
                    char **out_text, char **out_reply,
                    int16_t **out_pcm, size_t *out_pcm_len) {
-    return ask_common(wav, wav_len, NULL, NULL, VOICE_URL,
+    char url[256];
+    build_api_url(url, sizeof(url), VOICE_PATH);
+    return ask_common(wav, wav_len, NULL, NULL, url,
                       out_text, out_reply, out_pcm, out_pcm_len);
 }
 
 bool voice_api_ask_vision(const uint8_t *wav, size_t wav_len, const char *image_b64,
                           char **out_text, char **out_reply,
                           int16_t **out_pcm, size_t *out_pcm_len) {
-    return ask_common(wav, wav_len, image_b64, "general", VISION_URL,
+    char url[256];
+    build_api_url(url, sizeof(url), VISION_PATH);
+    return ask_common(wav, wav_len, image_b64, "general", url,
                       out_text, out_reply, out_pcm, out_pcm_len);
 }
 
@@ -405,7 +440,9 @@ bool voice_api_ask_vision_mode(const uint8_t *wav, size_t wav_len, const char *i
                                const char *vision_mode,
                                char **out_text, char **out_reply,
                                int16_t **out_pcm, size_t *out_pcm_len) {
-    return ask_common(wav, wav_len, image_b64, vision_mode, VISION_URL,
+    char url[256];
+    build_api_url(url, sizeof(url), VISION_PATH);
+    return ask_common(wav, wav_len, image_b64, vision_mode, url,
                       out_text, out_reply, out_pcm, out_pcm_len);
 }
 
@@ -424,8 +461,11 @@ bool voice_api_speak(const char *text) {
     if (!ctx.buf) { cJSON_free(json); return false; }
     ctx.buf[0] = '\0';
 
+    char speak_url[256];
+    build_api_url(speak_url, sizeof(speak_url), SPEAK_PATH);
+
     esp_http_client_config_t cfg = {
-        .url = SPEAK_URL,
+        .url = speak_url,
         .method = HTTP_METHOD_POST,
         .event_handler = http_event,
         .user_data = &ctx,

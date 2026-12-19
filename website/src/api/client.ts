@@ -1,4 +1,5 @@
 import type {
+  BookCatalogItem,
   ConversationDetail,
   ConversationListItem,
   Device,
@@ -9,6 +10,7 @@ import type {
   LeaderboardEntry,
   MaterialDetail,
   MaterialListResponse,
+  MaterialStudyKit,
   PersonalAccessToken,
   PersonalAccessTokenCreated,
   PracticeSessionListItem,
@@ -116,6 +118,7 @@ async function apiFetch<T>(
   path: string,
   options: RequestInit = {},
   retryOn401 = true,
+  responseType: 'json' | 'blob' = 'json',
 ): Promise<T> {
   const token = getAccessToken();
   const headers = new Headers(options.headers || {});
@@ -142,13 +145,15 @@ async function apiFetch<T>(
   if (res.status === 401 && retryOn401 && localStorage.getItem(REFRESH_TOKEN_KEY)) {
     const refreshed = await tryRefreshToken();
     if (refreshed) {
-      return apiFetch<T>(path, options, false);
+      return apiFetch<T>(path, options, false, responseType);
     }
   }
 
   if (res.status === 204) {
     return undefined as T;
   }
+
+  if (res.ok && responseType === 'blob') return await res.blob() as T;
 
   const contentType = res.headers.get('content-type') || '';
   const payload = contentType.includes('application/json')
@@ -307,6 +312,23 @@ export const naraApi = {
     return apiFetch(`/api/v1/materials/${id}`);
   },
 
+  async getMaterialStudyKit(id: number): Promise<MaterialStudyKit> {
+    return apiFetch(`/api/v1/materials/${id}/study-kit`);
+  },
+
+  async getBooks(signal?: AbortSignal): Promise<{ books: BookCatalogItem[] }> {
+    return apiFetch('/api/v1/books', { signal });
+  },
+
+  async getBook(id: string, signal?: AbortSignal): Promise<{ page_count: number }> {
+    return apiFetch(`/api/v1/books/${encodeURIComponent(id)}`, { signal });
+  },
+
+  async getBookPage(id: string, page: number, signal?: AbortSignal, cover = false): Promise<Blob> {
+    const path = `/api/v1/books/${encodeURIComponent(id)}/pages/${page}`;
+    return apiFetch<Blob>(cover ? `${path}?cover=true` : path, { signal }, true, 'blob');
+  },
+
   // --- Devices ---
   async listDevices(): Promise<DeviceListResponse> {
     return apiFetch('/api/v1/devices');
@@ -327,6 +349,20 @@ export const naraApi = {
     return apiFetch(`/api/v1/devices/${encodeURIComponent(deviceIdentifier)}/commands`, {
       method: 'POST',
       body: JSON.stringify({ command, payload: payload ?? {} }),
+    });
+  },
+
+  async triggerCompanionReact(body: {
+    event_type: string;
+    detail?: string;
+    topic?: string;
+    combo?: number;
+    text?: string;
+    force?: boolean;
+  }): Promise<{ sent_devices: number; spoken_text: string }> {
+    return apiFetch('/api/v1/devices/companion/react', {
+      method: 'POST',
+      body: JSON.stringify(body),
     });
   },
 

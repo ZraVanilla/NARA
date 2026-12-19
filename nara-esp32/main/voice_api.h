@@ -55,6 +55,8 @@ bool voice_api_ask_vision_mode(const uint8_t *wav, size_t wav_len, const char *i
 void voice_api_set_volume(int percent);
 int voice_api_get_volume(void);
 void voice_api_play_beep(void);
+void voice_api_play_chime(bool listen_start);
+bool voice_api_last_had_speech(void);
 
 /* Mainkan buffer PCM mentah (16 kHz mono 16-bit) via MAX98357. */
 void voice_api_play_pcm(const int16_t *pcm, size_t pcm_len);

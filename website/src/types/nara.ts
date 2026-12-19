@@ -81,6 +81,36 @@ export interface MaterialDetail extends MaterialItem {
   content: string;
 }
 
+export interface StudyFlashcard {
+  front: string;
+  back: string;
+  tag: string;
+}
+
+export interface StudyTrueFalseCard {
+  statement: string;
+  is_true: boolean;
+  explanation: string;
+}
+
+export interface StudyClozeCard {
+  sentence_before: string;
+  sentence_after: string;
+  answer: string;
+  options: string[];
+  explanation: string;
+}
+
+export interface MaterialStudyKit {
+  material_id: number;
+  title: string;
+  education_level: string;
+  audio_script: string;
+  flashcards: StudyFlashcard[];
+  true_false_cards: StudyTrueFalseCard[];
+  cloze_cards: StudyClozeCard[];
+}
+
 export interface MaterialListResponse {
   total: number;
   page: number;
@@ -305,3 +335,14 @@ export type DashboardTab =
   | 'coding'
   | 'tutor'
   | 'settings';
+
+export interface BookCatalogItem {
+  id: string;
+  title: string;
+  label: string;
+  kind: 'buku_siswa' | 'modul_bimtek_guru';
+  publisher: string;
+  year: number;
+  levels: string[];
+  source_url: string | null;
+}

@@ -100,6 +100,13 @@ async def send_tutor_message(
     await session.flush()
     await session.refresh(assistant_msg)
 
+    from app.devices.companion import build_reaction_text, speak_to_user_devices
+    await speak_to_user_devices(
+        session,
+        current_user.id,
+        build_reaction_text("ai_reply", user_name=current_user.name, detail=reply),
+    )
+
     return TutorResponse(
         conversation_id=conv_id,
         content=reply,
@@ -287,6 +294,7 @@ async def list_available_voices():
 @router.post("/vision", response_model=VisionResponse)
 async def analyze_image(
     data: VisionRequest,
+    session: AsyncSession = Depends(get_session),
     current_user: User = Depends(get_current_user_dependency),
 ):
     if not settings.AI_API_KEY:
@@ -302,6 +310,12 @@ async def analyze_image(
             image_base64=clean_b64,
             education_level=data.education_level or "SD",
             subject=data.subject or "informatika",
+        )
+        from app.devices.companion import build_reaction_text, speak_to_user_devices
+        await speak_to_user_devices(
+            session,
+            current_user.id,
+            build_reaction_text("ai_reply", user_name=current_user.name, detail=reply),
         )
         return VisionResponse(reply=reply)
     except Exception as e:

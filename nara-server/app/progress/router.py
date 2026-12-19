@@ -368,6 +368,19 @@ async def update_progress(
     await session.flush()
     await session.refresh(progress)
 
+    if data.completed is True:
+        from app.devices.companion import build_reaction_text, speak_to_user_devices
+        await speak_to_user_devices(
+            session,
+            current_user.id,
+            build_reaction_text(
+                "material_completed",
+                user_name=current_user.name,
+                topic=material.title if material else None,
+            ),
+            force=True,
+        )
+
     return ProgressItem(
         id=progress.id,
         material_id=progress.material_id,

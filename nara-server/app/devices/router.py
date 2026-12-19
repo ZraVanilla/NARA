@@ -3,6 +3,7 @@ import secrets
 from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query
+from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func
 
@@ -767,4 +768,40 @@ async def trigger_device_ota(
         status=cmd.status,
         created_at=cmd.created_at,
     )
+
+
+class CompanionReactRequest(BaseModel):
+    event_type: str
+    detail: str | None = None
+    topic: str | None = None
+    combo: int | None = None
+    text: str | None = None
+    force: bool = False
+
+
+@router.post("/companion/react")
+async def companion_react(
+    body: CompanionReactRequest,
+    session: AsyncSession = Depends(get_session),
+    current_user: User = Depends(get_current_user_dependency),
+):
+    """Trigger spoken IoT companion feedback from any connected NARA client."""
+    from app.devices.companion import build_reaction_text, speak_to_user_devices
+
+    spoken = build_reaction_text(
+        body.event_type,
+        user_name=current_user.name,
+        detail=body.detail,
+        topic=body.topic,
+        combo=body.combo,
+        custom_text=body.text,
+    )
+    sent = await speak_to_user_devices(
+        session,
+        current_user.id,
+        spoken,
+        force=body.force,
+    )
+    return {"sent_devices": sent, "spoken_text": spoken}
+
 

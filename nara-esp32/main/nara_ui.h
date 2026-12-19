@@ -16,9 +16,8 @@ void nara_ui_unlock(void);
 /* Kembali ke Home dari mana pun. */
 void nara_ui_show_home(void);
 
-/* Pairing: tampilkan kode dan status koneksi di screen SETTING. */
+/* Tampilkan kode pairing pada layar Pengaturan. */
 void nara_ui_set_pairing_code(const char *code);
-void nara_ui_set_pairing_status(const char *wifi, const char *mqtt);
 
 /* Wi-Fi setup & connecting screen (480x320). */
 void nara_ui_show_wifi_connecting(const char *ssid, const char *status_text);
